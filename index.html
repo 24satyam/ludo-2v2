@@ -281,7 +281,7 @@
   .game-stage {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
 
   .hidden { display: none !important; }
@@ -693,54 +693,65 @@
   .picker-opt.yellow { background: var(--yellow); color: #422006; }
   .picker-opt.blue { background: var(--blue); }
 
-  /* ---------- CONTROLS & PIP DICE ---------- */
+  /* ---------- COMPACT DICE BAR ---------- */
   .controls-panel {
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    border-radius: 16px;
+    padding: 10px 14px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
   }
 
   .controls-row {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 14px;
+    gap: 12px;
     align-items: center;
   }
 
   .turn-title {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
   }
 
   .log-text {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--muted);
-    margin-top: 3px;
-    line-height: 1.4;
+    margin-top: 2px;
+    line-height: 1.35;
   }
 
   .dice-box {
-    width: 64px;
-    height: 64px;
-    border-radius: 16px;
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
     background: linear-gradient(145deg, #ffffff, #e2e8f0);
     border: 2px solid #cbd5e1;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 -4px 6px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 -3px 5px rgba(0, 0, 0, 0.12);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
-    padding: 10px;
+    padding: 9px;
     gap: 4px;
-    cursor: pointer;
-    transition: transform 0.15s ease, opacity 0.2s ease, background 0.25s ease;
+    cursor: default;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.25s ease;
   }
 
-  .dice-box.dim { opacity: 0.65; }
+  .dice-box.can-roll {
+    cursor: pointer;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow), 0 6px 16px rgba(56, 189, 248, 0.45);
+    animation: diceReady 1.2s infinite ease-in-out;
+  }
+
+  .dice-box.can-roll:active {
+    transform: scale(0.94);
+  }
+
+  @keyframes diceReady {
+    0%, 100% { box-shadow: 0 0 0 3px var(--accent-glow), 0 6px 14px rgba(56, 189, 248, 0.35); }
+    50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.2), 0 6px 20px rgba(56, 189, 248, 0.6); }
+  }
 
   .dice-box.rolling {
     animation: diceShake 0.35s infinite linear;
@@ -767,9 +778,6 @@
   }
 
   .dice-box.six .pip.on { background: var(--red); }
-
-  .action-row { display: flex; gap: 8px; }
-  .action-row .btn { flex: 1; padding: 14px 18px; font-size: 16px; }
 
   /* ---------- WINNER BANNER ---------- */
   .winner-banner {
@@ -846,7 +854,11 @@
   body.night-mode .dice-box {
     background: linear-gradient(145deg, #1e293b, #0f172a);
     border-color: #334155;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65), inset 0 -4px 6px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65), inset 0 -3px 5px rgba(0, 0, 0, 0.4);
+  }
+
+  body.night-mode .dice-box.can-roll {
+    border-color: var(--accent);
   }
 
   body.night-mode .pip.on {
@@ -864,14 +876,14 @@
   /* ---------- SPACIOUS MOBILE TWEAKS ---------- */
   @media (max-width: 480px) {
     body { padding: 10px 8px; }
-    .wrap { gap: 12px; }
+    .wrap { gap: 10px; }
     .brand { font-size: 18px; }
     .panel { padding: 16px; border-radius: 18px; }
     .board-shell { padding: 5px; border-radius: 16px; }
     .team-card { padding: 10px 12px; }
-    .controls-panel { padding: 14px; }
+    .controls-panel { padding: 9px 12px; }
     .team-preview { grid-template-columns: 1fr; }
-    .dice-box { width: 58px; height: 58px; padding: 8px; }
+    .dice-box { width: 54px; height: 54px; padding: 8px; }
   }
 </style>
 </head>
@@ -954,7 +966,7 @@
     </div>
   </section>
 
-  <!-- LIVE GAME SCREEN (Only Player 1, Player 2, Board & Dice) -->
+  <!-- LIVE GAME SCREEN (Player 1, Player 2, Board & Compact Dice) -->
   <section class="game-stage hidden" id="game">
     <div class="winner-banner hidden" id="winnerBanner">
       <h3 id="winnerText">🏆 Winner!</h3>
@@ -1042,21 +1054,18 @@
       </div>
     </div>
 
-    <!-- DICE & CONTROLS -->
+    <!-- COMPACT DICE & STATUS BAR (Direct Tap on Dice) -->
     <div class="controls-panel">
       <div class="controls-row">
         <div>
           <div class="turn-title" id="turnText">Waiting for opponent…</div>
           <div class="log-text" id="message">Upar Info par tap karke room code share karo.</div>
         </div>
-        <div class="dice-box" id="diceBox" title="Roll Dice">
+        <div class="dice-box" id="diceBox" title="Tap to Roll Dice">
           <span class="pip"></span><span class="pip"></span><span class="pip"></span>
           <span class="pip"></span><span class="pip"></span><span class="pip"></span>
           <span class="pip"></span><span class="pip"></span><span class="pip"></span>
         </div>
-      </div>
-      <div class="action-row">
-        <button class="btn primary" id="rollBtn" disabled>🎲 Roll Dice</button>
       </div>
     </div>
   </section>
@@ -1349,11 +1358,10 @@
     6: [0, 2, 3, 5, 6, 8]
   };
 
-  function renderDice(val, rolling = false, dimmed = false) {
+  function renderDice(val, rolling = false) {
     const box = $('diceBox');
     box.classList.toggle('rolling', rolling);
     box.classList.toggle('six', val === 6);
-    box.classList.toggle('dim', dimmed);
     const active = new Set(PIP_MAP[val] || PIP_MAP[1]);
     const pips = box.querySelectorAll('.pip');
     pips.forEach((p, idx) => p.classList.toggle('on', active.has(idx)));
@@ -1437,12 +1445,12 @@
     closePicker();
     state.rollingAnim = true;
     state.actionBusy = true;
-    $('rollBtn').disabled = true;
+    $('diceBox').classList.remove('can-roll');
     sfx.roll();
 
     let ticks = 0;
     const iv = setInterval(() => {
-      renderDice(1 + Math.floor(Math.random() * 6), true, false);
+      renderDice(1 + Math.floor(Math.random() * 6), true);
       if (++ticks >= 6) {
         clearInterval(iv);
         state.rollingAnim = false;
@@ -1453,7 +1461,7 @@
 
   async function commitRoll() {
     const n = 1 + Math.floor(Math.random() * 6);
-    renderDice(n, false, false);
+    renderDice(n, false);
     try {
       await runTransaction(roomRef(), room => {
         if (!room || !room.game || !room.players?.A || !room.players?.B) return;
@@ -1689,25 +1697,21 @@
 
     if (!state.rollingAnim) {
       const shownDice = g.dice || g.lastDice || 1;
-      renderDice(shownDice, false, false);
+      renderDice(shownDice, false);
     }
 
     const bothJoined = Boolean(pA && pB);
     const canRoll = bothJoined && myTurn(g) && g.phase === 'roll' && !g.winner && !state.actionBusy;
-    $('rollBtn').disabled = !canRoll;
+    $('diceBox').classList.toggle('can-roll', canRoll);
 
     if (g.winner) {
       $('turnText').textContent = 'Game Over';
-      $('rollBtn').textContent = 'Match Finished';
     } else if (!bothJoined) {
       $('turnText').textContent = 'Opponent ka wait ho raha hai…';
-      $('rollBtn').textContent = '⏳ Waiting for Player 2';
     } else if (myTurn(g)) {
-      $('turnText').textContent = g.phase === 'roll' ? '🟢 Tumhari turn hai!' : '👆 Apni chamakti goti par tap karo';
-      $('rollBtn').textContent = g.phase === 'roll' ? '🎲 Roll Dice' : 'Goti select karo…';
+      $('turnText').textContent = g.phase === 'roll' ? '🟢 Tumhari turn! Dice tap karo' : '👆 Chamakti goti par tap karo';
     } else {
       $('turnText').textContent = `⏳ ${teamLabel(g.turn)} ki turn hai`;
-      $('rollBtn').textContent = 'Opponent khel raha hai…';
     }
 
     $('message').textContent = g.last || '';
@@ -1833,7 +1837,6 @@
     catch (e) { alert(e.message); }
   };
 
-  $('rollBtn').onclick = roll;
   $('diceBox').onclick = roll;
   $('rematchBtn').onclick = resetMatch;
 
