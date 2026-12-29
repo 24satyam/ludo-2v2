@@ -822,7 +822,7 @@
 
   const $ = id => document.getElementById(id);
 
-  // ---------- SOUND ENGINE (Web Audio API, Zero External Files) ----------
+  // ---------- SOUND ENGINE (Web Audio API) ----------
   let soundOn = true;
   let audioCtx = null;
 
@@ -858,15 +858,13 @@
   };
 
   // ---------- CLASSIC 15x15 BOARD COORDINATES ----------
-  // Order: Red (TL), Green (TR), Yellow (BR), Blue (BL)
-  // Team A = Red + Yellow (Alternate/Opposite)
-  // Team B = Green + Blue (Alternate/Opposite)
+  // Team A = Red (TL) + Yellow (BR)
+  // Team B = Green (TR) + Blue (BL)
   const colors = ['red', 'green', 'yellow', 'blue'];
   const startIdx = { red: 0, green: 13, yellow: 26, blue: 39 };
   const safeSquares = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
   const HOME_STEP = 56;
 
-  // 52 outer track cells [row, col] (0-indexed in 15x15 grid)
   const TRACK = [
     [6,1],[6,2],[6,3],[6,4],[6,5],
     [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
@@ -882,7 +880,6 @@
     [7,0],[6,0]
   ];
 
-  // 5-cell colored home lanes (steps 51..55)
   const HOME_LANES = {
     red:    [[7,1],[7,2],[7,3],[7,4],[7,5]],
     green:  [[1,7],[2,7],[3,7],[4,7],[5,7]],
@@ -890,7 +887,6 @@
     blue:   [[13,7],[12,7],[11,7],[10,7],[9,7]]
   };
 
-  // Yard slot coordinates in percentage [x%, y%] for each token (0..3)
   const YARD_POS = {
     red:    [[12.2, 12.2], [27.8, 12.2], [12.2, 27.8], [27.8, 27.8]],
     green:  [[72.2, 12.2], [87.8, 12.2], [72.2, 27.8], [87.8, 27.8]],
@@ -898,7 +894,6 @@
     blue:   [[12.2, 72.2], [27.8, 72.2], [12.2, 87.8], [27.8, 87.8]]
   };
 
-  // Finished token home resting coordinates inside center triangle
   const HOME_POS = {
     red:    [[42.5, 45.5], [42.5, 50], [42.5, 54.5], [45.5, 50]],
     green:  [[45.5, 42.5], [50, 42.5], [54.5, 42.5], [50, 45.5]],
@@ -906,7 +901,6 @@
     blue:   [[45.5, 57.5], [50, 57.5], [54.5, 57.5], [50, 54.5]]
   };
 
-  // Build 15x15 visual grid once
   function buildBoardGrid() {
     const board = $('board');
     const frag = document.createDocumentFragment();
@@ -1025,7 +1019,6 @@
     const gNow = state.roomData?.game;
     if (!gNow || !myTurn(gNow) || gNow.phase !== 'roll' || gNow.winner) return;
 
-    // Quick local rolling animation
     state.rollingAnim = true;
     sfx.roll();
     let ticks = 0;
@@ -1090,7 +1083,6 @@
       let captured = false;
       const finished = p === HOME_STEP;
 
-      // Check capture on outer track (steps 0..50)
       if (p >= 0 && p <= 50) {
         const sq = (startIdx[c] + p) % 52;
         if (!safeSquares.has(sq)) {
@@ -1186,7 +1178,6 @@
     state.roomData = room;
     const g = room.game;
 
-    // Trigger SFX on new remote/local events
     if (g.eventTs && g.eventTs !== state.lastEventTs) {
       state.lastEventTs = g.eventTs;
       if (g.eventType === 'move') sfx.move();
@@ -1195,7 +1186,6 @@
       else if (g.eventType === 'win') sfx.win();
     }
 
-    // Player cards & online status
     const pA = room.players?.A;
     const pB = room.players?.B;
     $('nameA').textContent = (pA?.name || 'Player 1') + (state.team === 'A' ? ' (You)' : '');
@@ -1211,12 +1201,10 @@
     $('cardA').classList.toggle('active', !g.winner && g.turn === 'A');
     $('cardB').classList.toggle('active', !g.winner && g.turn === 'B');
 
-    // Yard glow for active team
     colors.forEach(c => {
       $(`yard-${c}`).classList.toggle('turn-glow', !g.winner && teamOf(c) === g.turn);
     });
 
-    // Winner banner
     if (g.winner) {
       $('winnerBanner').classList.remove('hidden');
       $('winnerText').textContent = `🏆 ${teamLabel(g.winner)} (${g.winner === 'A' ? 'Red + Yellow' : 'Green + Blue'}) Wins!`;
@@ -1224,7 +1212,6 @@
       $('winnerBanner').classList.add('hidden');
     }
 
-    // Dice & Controls
     if (!state.rollingAnim) renderDice(g.dice, false);
 
     const bothJoined = Boolean(pA && pB);
@@ -1247,7 +1234,6 @@
 
     $('message').textContent = g.last || '';
 
-    // Group tokens by cell to prevent overlap
     const groups = new Map();
     const tokenItems = [];
     for (const c of colors) {
@@ -1286,7 +1272,7 @@
     }
   }
 
-  // ---------- ROOM MANAGEMENT ----------
+  // ---------- ROOM MANAGEMENT (FIXED PLAYER 2 JOIN) ----------
   async function enterRoom(code, create) {
     if (!state.uid) throw Error('Firebase abhi connect ho raha hai, 2 second baad try karo.');
     code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -1314,11 +1300,12 @@
         state.team = 'B';
         await set(ref(state.db, `rooms/${code}/players/B/online`), true);
       } else if (!room.players?.B) {
-        await runTransaction(rr, r => {
-          if (!r || r.players?.B) return;
-          r.players.B = { uid: state.uid, name: playerName || 'Player 2', online: true };
-          return r;
+        const bRef = ref(state.db, `rooms/${code}/players/B`);
+        const tx = await runTransaction(bRef, current => {
+          if (current !== null) return;
+          return { uid: state.uid, name: playerName || 'Player 2', online: true };
         });
+        if (!tx.committed) throw Error('Ye room full ho chuka hai (2/2 players).');
         state.team = 'B';
       } else {
         throw Error('Ye room full ho chuka hai (2/2 players).');
@@ -1330,7 +1317,6 @@
     $('game').classList.remove('hidden');
     $('roomCode').textContent = code;
 
-    // Update URL without reload
     const url = new URL(location.href);
     url.searchParams.set('room', code);
     history.replaceState({}, '', url);
@@ -1400,7 +1386,6 @@
     $('lobby').classList.remove('hidden');
   };
 
-  // Pre-fill room code from ?room=XXXXXX invite link
   const prefill = new URLSearchParams(location.search).get('room');
   if (prefill) $('roomInput').value = prefill.toUpperCase().slice(0, 6);
 
