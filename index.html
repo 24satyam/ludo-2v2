@@ -241,7 +241,6 @@
     font-size: 12px;
     color: var(--muted);
     font-weight: 700;
-    position: relative;
     margin: 4px 0;
   }
 
@@ -259,12 +258,6 @@
     gap: 8px;
     flex-wrap: wrap;
     margin-bottom: 10px;
-  }
-
-  .room-code-box {
-    display: flex;
-    align-items: center;
-    gap: 10px;
   }
 
   .room-code {
@@ -290,7 +283,6 @@
     border-radius: 16px;
     padding: 10px 12px;
     transition: all 0.25s ease;
-    position: relative;
   }
 
   .team-card.active {
@@ -362,7 +354,6 @@
     user-select: none;
   }
 
-  /* Colored home lanes & start cells */
   .cell.red-fill { background: var(--red); color: #fff; border-color: rgba(255,255,255,0.28); }
   .cell.green-fill { background: var(--green); color: #fff; border-color: rgba(255,255,255,0.28); }
   .cell.yellow-fill { background: var(--yellow); color: #422006; border-color: rgba(0,0,0,0.12); }
@@ -435,7 +426,6 @@
     height: 68%;
     border-radius: 50%;
     border: 2.5px solid currentColor;
-    background: rgba(0, 0, 0, 0.04);
   }
 
   .yard.red .yard-slot { color: var(--red); background: var(--red-soft); }
@@ -443,7 +433,6 @@
   .yard.yellow .yard-slot { color: var(--yellow-dark); background: var(--yellow-soft); }
   .yard.blue .yard-slot { color: var(--blue); background: var(--blue-soft); }
 
-  /* Active team yard highlight */
   .yard.turn-glow {
     box-shadow: inset 0 0 0 3px #fff, inset 0 0 18px rgba(255, 255, 255, 0.65);
   }
@@ -492,9 +481,10 @@
     font-size: clamp(8px, 1.9vw, 11px);
     font-weight: 900;
     color: #fff;
-    transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.18s ease;
+    transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.2s ease,
+                height 0.2s ease;
     z-index: 12;
   }
 
@@ -506,10 +496,19 @@
   }
   .token.blue { background: radial-gradient(circle at 35% 30%, #60a5fa, var(--blue) 60%, var(--blue-dark)); }
 
+  .token.stacked {
+    width: 4.1%;
+    height: 4.1%;
+    font-size: clamp(7px, 1.5vw, 9px);
+    border-width: 2px;
+  }
+
   .token.movable {
     cursor: pointer;
-    z-index: 30;
-    animation: hopPulse 0.9s infinite ease-in-out;
+    z-index: 40 !important;
+    width: 5.6% !important;
+    height: 5.6% !important;
+    animation: hopPulse 0.85s infinite ease-in-out;
   }
 
   .token.movable::after {
@@ -518,7 +517,7 @@
     inset: -5px;
     border-radius: 50%;
     border: 2.5px solid #0f172a;
-    box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(56, 189, 248, 0.9);
+    box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(56, 189, 248, 0.95);
   }
 
   @keyframes hopPulse {
@@ -569,8 +568,10 @@
     padding: 10px;
     gap: 4px;
     cursor: pointer;
-    transition: transform 0.15s ease;
+    transition: transform 0.15s ease, opacity 0.2s ease;
   }
+
+  .dice-box.dim { opacity: 0.65; }
 
   .dice-box.rolling {
     animation: diceShake 0.35s infinite linear;
@@ -598,11 +599,7 @@
 
   .dice-box.six .pip.on { background: var(--red); }
 
-  .action-row {
-    display: flex;
-    gap: 8px;
-  }
-
+  .action-row { display: flex; gap: 8px; }
   .action-row .btn { flex: 1; }
 
   /* ---------- WINNER BANNER ---------- */
@@ -680,15 +677,13 @@
   <!-- GAME -->
   <section class="panel hidden" id="game">
     <div class="room-bar">
-      <div class="room-code-box">
-        <div>
-          <div class="muted" style="font-size:10px; font-weight:700; letter-spacing:1px;">ROOM CODE</div>
-          <div class="room-code" id="roomCode">------</div>
-        </div>
+      <div>
+        <div class="muted" style="font-size:10px; font-weight:700; letter-spacing:1px;">ROOM CODE</div>
+        <div class="room-code" id="roomCode">------</div>
       </div>
       <div class="room-btns">
         <button class="btn secondary" id="copyBtn">📋 Code</button>
-        <button class="btn secondary" id="shareBtn">🔗 Invite Link</button>
+        <button class="btn secondary" id="shareBtn">🔗 Invite</button>
         <button class="btn danger" id="leaveBtn">Leave</button>
       </div>
     </div>
@@ -731,8 +726,6 @@
     <!-- CLASSIC 15x15 BOARD -->
     <div class="board-shell">
       <div class="board" id="board">
-        <!-- 15x15 cells injected by JS -->
-
         <!-- 4 Corner Yards -->
         <div class="yard red" id="yard-red">
           <div class="yard-inner">
@@ -775,7 +768,7 @@
           </svg>
         </div>
 
-        <!-- Dynamic Tokens Layer -->
+        <!-- Persistent Tokens Layer -->
         <div class="token-layer" id="tokenLayer"></div>
       </div>
     </div>
@@ -799,7 +792,7 @@
     </div>
 
     <p class="small muted" style="margin-top:10px; line-height:1.5;">
-      <strong>Classic Rules:</strong> 6 par goti bahar niklegi • Exact number se Home (56) pahuncho • 6, capture ya Home par extra turn • 3 lagatar 6 aane par turn cancel • ★ squares safe hain.
+      <strong>Classic Rules:</strong> 6 par apni team ki goti bahar niklegi • Exact number se Home pahuncho • 6, capture ya Home par extra turn • 3 lagatar 6 aane par turn cancel • ★ squares safe hain • Sirf 1 legal move hone par auto-move hoga.
     </p>
   </section>
 </main>
@@ -941,6 +934,24 @@
   }
   buildBoardGrid();
 
+  // Create 16 persistent token buttons once for smooth CSS transitions
+  const tokenEls = {};
+  (function initTokenElements() {
+    const layer = $('tokenLayer');
+    for (const c of colors) {
+      tokenEls[c] = [];
+      for (let i = 0; i < 4; i++) {
+        const btn = document.createElement('button');
+        btn.className = `token ${c}`;
+        btn.textContent = i + 1;
+        btn.disabled = true;
+        btn.onclick = () => move(c, i);
+        layer.appendChild(btn);
+        tokenEls[c].push(btn);
+      }
+    }
+  })();
+
   // ---------- DICE PIP RENDERING ----------
   const PIP_MAP = {
     1: [4],
@@ -951,26 +962,29 @@
     6: [0, 2, 3, 5, 6, 8]
   };
 
-  function renderDice(val, rolling = false) {
+  function renderDice(val, rolling = false, dimmed = false) {
     const box = $('diceBox');
     box.classList.toggle('rolling', rolling);
     box.classList.toggle('six', val === 6);
+    box.classList.toggle('dim', dimmed);
     const active = new Set(PIP_MAP[val] || []);
     const pips = box.querySelectorAll('.pip');
     pips.forEach((p, idx) => p.classList.toggle('on', active.has(idx)));
   }
 
-  // ---------- GAME STATE & RULES ----------
+  // ---------- GAME STATE & STRICT RULES ----------
   const state = {
     app: null, db: null, auth: null, uid: null,
     room: null, team: null, roomData: null, unsubscribe: null,
-    lastEventTs: 0, rollingAnim: false
+    lastEventTs: 0, rollingAnim: false, actionBusy: false,
+    autoMoveTimer: null, lastAutoMoveKey: null
   };
 
-  const initialGame = () => ({
-    turn: 'A',
+  const initialGame = (starter = 'A') => ({
+    turn: starter,
     phase: 'roll',
     dice: null,
+    lastDice: null,
     sixCount: 0,
     winner: null,
     tokens: {
@@ -979,7 +993,7 @@
       yellow: [-1, -1, -1, -1],
       blue: [-1, -1, -1, -1]
     },
-    last: 'Game shuru ho gaya! Team Red-Yellow ki turn hai.',
+    last: `Game shuru ho gaya! ${starter === 'A' ? 'Team Red-Yellow' : 'Team Green-Blue'} ki turn hai.`,
     eventType: 'init',
     eventTs: Date.now()
   });
@@ -987,18 +1001,29 @@
   const roomRef = () => ref(state.db, `rooms/${state.room}`);
   const teamOf = c => (c === 'red' || c === 'yellow') ? 'A' : 'B';
   const teamColors = t => t === 'A' ? ['red', 'yellow'] : ['green', 'blue'];
-  const myTurn = g => state.team && g.turn === state.team;
+  const myTurn = g => Boolean(state.team && g.turn === state.team);
 
+  // STRICT: Checks team ownership + dice + bounds
   function legal(g, c, i) {
-    const p = g.tokens[c][i];
+    if (!g || g.winner || g.phase !== 'move') return false;
+    if (teamOf(c) !== g.turn) return false;
     const d = g.dice;
-    if (d == null || p === HOME_STEP) return false;
+    if (d == null) return false;
+    const p = g.tokens?.[c]?.[i];
+    if (p == null || p === HOME_STEP) return false;
     if (p === -1) return d === 6;
     return p + d <= HOME_STEP;
   }
 
-  function hasMove(g) {
-    return teamColors(g.turn).some(c => g.tokens[c].some((_, i) => legal(g, c, i)));
+  function getLegalMoves(g) {
+    const moves = [];
+    for (const c of teamColors(g.turn)) {
+      const arr = g.tokens?.[c] || [];
+      arr.forEach((_, i) => {
+        if (legal(g, c, i)) moves.push({ c, i });
+      });
+    }
+    return moves;
   }
 
   function nextTurn(g) {
@@ -1014,16 +1039,21 @@
     return t === 'A' ? 'Red + Yellow' : 'Green + Blue';
   }
 
-  async function roll() {
-    if (!state.room || state.rollingAnim) return;
-    const gNow = state.roomData?.game;
-    if (!gNow || !myTurn(gNow) || gNow.phase !== 'roll' || gNow.winner) return;
+  function roll() {
+    if (!state.room || state.rollingAnim || state.actionBusy) return;
+    const room = state.roomData;
+    const gNow = room?.game;
+    const bothJoined = Boolean(room?.players?.A && room?.players?.B);
+    if (!bothJoined || !gNow || !myTurn(gNow) || gNow.phase !== 'roll' || gNow.winner) return;
 
     state.rollingAnim = true;
+    state.actionBusy = true;
+    $('rollBtn').disabled = true;
     sfx.roll();
+
     let ticks = 0;
     const iv = setInterval(() => {
-      renderDice(1 + Math.floor(Math.random() * 6), true);
+      renderDice(1 + Math.floor(Math.random() * 6), true, false);
       if (++ticks >= 6) {
         clearInterval(iv);
         state.rollingAnim = false;
@@ -1032,114 +1062,145 @@
     }, 55);
   }
 
-  function commitRoll() {
+  async function commitRoll() {
     const n = 1 + Math.floor(Math.random() * 6);
-    runTransaction(roomRef(), room => {
-      if (!room || !room.game) return;
-      const g = room.game;
-      if (g.winner || g.turn !== state.team || g.phase !== 'roll') return;
+    try {
+      await runTransaction(roomRef(), room => {
+        if (!room || !room.game || !room.players?.A || !room.players?.B) return;
+        const g = room.game;
+        if (g.winner || g.turn !== state.team || g.phase !== 'roll') return;
 
-      const who = room.players?.[state.team]?.name || (state.team === 'A' ? 'Player 1' : 'Player 2');
-      g.dice = n;
-      g.eventTs = Date.now();
-      g.eventType = 'roll';
+        const who = room.players?.[state.team]?.name || (state.team === 'A' ? 'Player 1' : 'Player 2');
+        g.dice = n;
+        g.lastDice = n;
+        g.eventTs = Date.now();
+        g.eventType = 'roll';
 
-      if (n === 6) {
-        g.sixCount = (g.sixCount || 0) + 1;
-        if (g.sixCount >= 3) {
-          nextTurn(g);
-          g.last = `${who} ne lagatar 3 baar 6 roll kiya — turn cancel!`;
-          room.game = g;
-          return room;
+        if (n === 6) {
+          g.sixCount = (g.sixCount || 0) + 1;
+          if (g.sixCount >= 3) {
+            nextTurn(g);
+            g.last = `${who} ne lagatar 3 baar 6 roll kiya — turn cancel!`;
+            room.game = g;
+            return room;
+          }
+        } else {
+          g.sixCount = 0;
         }
-      } else {
-        g.sixCount = 0;
-      }
 
-      g.phase = 'move';
-      g.last = `${who} ne ${n} roll kiya`;
+        g.phase = 'move';
+        const moves = getLegalMoves(g);
+        if (moves.length === 0) {
+          nextTurn(g);
+          g.last = `${who} ne ${n} roll kiya — koi legal move nahi, turn pass.`;
+        } else {
+          g.last = `${who} ne ${n} roll kiya`;
+        }
 
-      if (!hasMove(g)) {
-        nextTurn(g);
-        g.last = `${who} ne ${n} roll kiya — koi legal move nahi, turn pass.`;
-      }
-
-      room.game = g;
-      return room;
-    }).catch(e => { $('message').textContent = e.message; });
+        room.game = g;
+        return room;
+      });
+    } catch (e) {
+      $('message').textContent = e.message;
+    } finally {
+      state.actionBusy = false;
+    }
   }
 
-  function move(c, i) {
-    runTransaction(roomRef(), room => {
-      if (!room || !room.game) return;
-      const g = room.game;
-      if (g.turn !== state.team || g.phase !== 'move' || !legal(g, c, i)) return;
+  async function move(c, i) {
+    if (!state.room || state.actionBusy) return;
+    // Local pre-check
+    const gNow = state.roomData?.game;
+    if (!gNow || !myTurn(gNow) || teamOf(c) !== state.team || !legal(gNow, c, i)) return;
 
-      const d = g.dice;
-      let p = g.tokens[c][i];
-      p = p === -1 ? 0 : p + d;
-      g.tokens[c][i] = p;
+    if (state.autoMoveTimer) {
+      clearTimeout(state.autoMoveTimer);
+      state.autoMoveTimer = null;
+    }
 
-      let captured = false;
-      const finished = p === HOME_STEP;
+    state.actionBusy = true;
+    try {
+      await runTransaction(roomRef(), room => {
+        if (!room || !room.game) return;
+        const g = room.game;
+        // Strict server-side transaction validation
+        if (g.winner || g.turn !== state.team || g.phase !== 'move') return;
+        if (teamOf(c) !== state.team || !legal(g, c, i)) return;
 
-      if (p >= 0 && p <= 50) {
-        const sq = (startIdx[c] + p) % 52;
-        if (!safeSquares.has(sq)) {
-          for (const other of colors) {
-            if (teamOf(other) === state.team) continue;
-            g.tokens[other] = g.tokens[other].map(q => {
-              if (q >= 0 && q <= 50 && (startIdx[other] + q) % 52 === sq) {
-                captured = true;
-                return -1;
-              }
-              return q;
-            });
+        const d = g.dice;
+        let p = g.tokens[c][i];
+        p = p === -1 ? 0 : p + d;
+        g.tokens[c][i] = p;
+
+        let capturedCount = 0;
+        const finished = p === HOME_STEP;
+
+        // Check capture on outer track (steps 0..50) — never captures teammate color
+        if (p >= 0 && p <= 50) {
+          const sq = (startIdx[c] + p) % 52;
+          if (!safeSquares.has(sq)) {
+            for (const other of colors) {
+              if (teamOf(other) === state.team) continue;
+              g.tokens[other] = g.tokens[other].map(q => {
+                if (q >= 0 && q <= 50 && (startIdx[other] + q) % 52 === sq) {
+                  capturedCount++;
+                  return -1;
+                }
+                return q;
+              });
+            }
           }
         }
-      }
 
-      const who = room.players?.[state.team]?.name || (state.team === 'A' ? 'Player 1' : 'Player 2');
-      const allHome = teamColors(state.team).every(col => g.tokens[col].every(q => q === HOME_STEP));
-      g.eventTs = Date.now();
+        const who = room.players?.[state.team]?.name || (state.team === 'A' ? 'Player 1' : 'Player 2');
+        const allHome = teamColors(state.team).every(col => g.tokens[col].every(q => q === HOME_STEP));
+        g.eventTs = Date.now();
 
-      if (allHome) {
-        g.winner = state.team;
-        g.phase = 'over';
-        g.eventType = 'win';
-        g.last = `🏆 ${who} jeet gaya!`;
-      } else if (captured) {
-        g.phase = 'roll';
-        g.dice = null;
-        g.sixCount = 0;
-        g.eventType = 'capture';
-        g.last = `💥 ${who} ne goti kaat di! Extra turn mila.`;
-      } else if (finished) {
-        g.phase = 'roll';
-        g.dice = null;
-        g.sixCount = 0;
-        g.eventType = 'home';
-        g.last = `🏠 ${who} ki goti Home pahunch gayi! Extra turn mila.`;
-      } else if (d === 6) {
-        g.phase = 'roll';
-        g.dice = null;
-        g.eventType = 'move';
-        g.last = `🎲 6 aaya tha — ${who} dobara roll karega!`;
-      } else {
-        nextTurn(g);
-        g.eventType = 'move';
-        g.last = `${who} ne move chal diya.`;
-      }
+        if (allHome) {
+          g.winner = state.team;
+          g.phase = 'over';
+          g.dice = null;
+          g.eventType = 'win';
+          g.last = `🏆 ${who} jeet gaya!`;
+        } else if (capturedCount > 0) {
+          g.phase = 'roll';
+          g.dice = null;
+          g.sixCount = 0;
+          g.eventType = 'capture';
+          g.last = `💥 ${who} ne ${capturedCount > 1 ? capturedCount + ' gotiyan' : 'goti'} kaat di! Extra turn mila.`;
+        } else if (finished) {
+          g.phase = 'roll';
+          g.dice = null;
+          g.sixCount = 0;
+          g.eventType = 'home';
+          g.last = `🏠 ${who} ki goti Home pahunch gayi! Extra turn mila.`;
+        } else if (d === 6) {
+          g.phase = 'roll';
+          g.dice = null;
+          g.eventType = 'move';
+          g.last = `🎲 6 aaya tha — ${who} dobara roll karega!`;
+        } else {
+          nextTurn(g);
+          g.eventType = 'move';
+          g.last = `${who} ne move chal diya.`;
+        }
 
-      room.game = g;
-      return room;
-    }).catch(e => { $('message').textContent = e.message; });
+        room.game = g;
+        return room;
+      });
+    } catch (e) {
+      $('message').textContent = e.message;
+    } finally {
+      state.actionBusy = false;
+    }
   }
 
   function resetMatch() {
     runTransaction(roomRef(), room => {
       if (!room) return;
-      room.game = initialGame();
+      // Loser gets first turn in rematch
+      const nextStarter = room.game?.winner === 'A' ? 'B' : 'A';
+      room.game = initialGame(nextStarter);
       return room;
     });
   }
@@ -1167,20 +1228,26 @@
     return { ...cellCenterPct(r, col), key: `lane-${c}-${p}` };
   }
 
-  const STACK_OFFSETS = [
-    [[0, 0]],
-    [[-1.3, 0], [1.3, 0]],
-    [[-1.3, -1.1], [1.3, -1.1], [0, 1.3]],
-    [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]
-  ];
+  // Dynamic micro-offset so 2 to 16 stacked tokens never completely hide each other
+  function stackOffset(idx, count) {
+    if (count <= 1) return [0, 0];
+    if (count === 2) return idx === 0 ? [-1.35, 0] : [1.35, 0];
+    if (count === 3) return [[-1.35, -1.0], [1.35, -1.0], [0, 1.35]][idx];
+    if (count === 4) return [[-1.35, -1.35], [1.35, -1.35], [-1.35, 1.35], [1.35, 1.35]][idx];
+    const angle = (2 * Math.PI * idx) / count;
+    const radius = count <= 6 ? 1.6 : 1.9;
+    return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+  }
 
   function render(room) {
     state.roomData = room;
     const g = room.game;
 
+    // Trigger SFX on new remote/local events
     if (g.eventTs && g.eventTs !== state.lastEventTs) {
       state.lastEventTs = g.eventTs;
-      if (g.eventType === 'move') sfx.move();
+      if (g.eventType === 'roll' && g.turn !== state.team) sfx.roll();
+      else if (g.eventType === 'move') sfx.move();
       else if (g.eventType === 'capture') sfx.capture();
       else if (g.eventType === 'home') sfx.home();
       else if (g.eventType === 'win') sfx.win();
@@ -1212,10 +1279,14 @@
       $('winnerBanner').classList.add('hidden');
     }
 
-    if (!state.rollingAnim) renderDice(g.dice, false);
+    // Keep last rolled dice visible (dimmed if turn already passed)
+    if (!state.rollingAnim) {
+      const shownDice = g.dice ?? g.lastDice;
+      renderDice(shownDice, false, g.dice == null && shownDice != null);
+    }
 
     const bothJoined = Boolean(pA && pB);
-    const canRoll = bothJoined && myTurn(g) && g.phase === 'roll' && !g.winner;
+    const canRoll = bothJoined && myTurn(g) && g.phase === 'roll' && !g.winner && !state.actionBusy;
     $('rollBtn').disabled = !canRoll;
 
     if (g.winner) {
@@ -1225,7 +1296,7 @@
       $('turnText').textContent = 'Opponent ka wait ho raha hai…';
       $('rollBtn').textContent = '⏳ Waiting for Player 2';
     } else if (myTurn(g)) {
-      $('turnText').textContent = g.phase === 'roll' ? '🟢 Tumhari turn hai!' : '👆 Chamakti hui goti par tap karo';
+      $('turnText').textContent = g.phase === 'roll' ? '🟢 Tumhari turn hai!' : '👆 Apni chamakti goti par tap karo';
       $('rollBtn').textContent = g.phase === 'roll' ? '🎲 Roll Dice' : 'Goti select karo…';
     } else {
       $('turnText').textContent = `⏳ ${teamLabel(g.turn)} ki turn hai`;
@@ -1234,12 +1305,16 @@
 
     $('message').textContent = g.last || '';
 
+    // Group tokens by cell for clean stacking
     const groups = new Map();
     const tokenItems = [];
+    const myLegalMoves = [];
+
     for (const c of colors) {
       g.tokens[c].forEach((p, i) => {
         const pos = getBaseCoords(c, p, i);
-        const canMove = bothJoined && myTurn(g) && g.phase === 'move' && legal(g, c, i);
+        const canMove = bothJoined && myTurn(g) && teamOf(c) === state.team && legal(g, c, i);
+        if (canMove) myLegalMoves.push({ c, i });
         const item = { c, i, p, pos, canMove };
         tokenItems.push(item);
         if (!groups.has(pos.key)) groups.set(pos.key, []);
@@ -1247,32 +1322,34 @@
       });
     }
 
-    const layer = $('tokenLayer');
-    layer.innerHTML = '';
-
+    // Update persistent token DOM elements (preserves smooth CSS slide!)
     for (const item of tokenItems) {
       const grp = groups.get(item.pos.key);
       const idx = grp.indexOf(item);
       const count = grp.length;
-      const pattern = STACK_OFFSETS[Math.min(count, 4) - 1];
-      const [dx, dy] = pattern[idx % pattern.length];
+      const [dx, dy] = stackOffset(idx, count);
 
-      const btn = document.createElement('button');
-      btn.className = `token ${item.c}` + (item.canMove ? ' movable' : '');
-      btn.textContent = item.i + 1;
+      const btn = tokenEls[item.c][item.i];
       btn.style.left = (item.pos.x + dx) + '%';
       btn.style.top = (item.pos.y + dy) + '%';
-      if (count > 1 && !item.canMove) {
-        btn.style.width = '4.4%';
-        btn.style.height = '4.4%';
-      }
+      btn.classList.toggle('stacked', count > 1 && !item.canMove);
+      btn.classList.toggle('movable', item.canMove);
       btn.disabled = !item.canMove;
-      if (item.canMove) btn.onclick = () => move(item.c, item.i);
-      layer.appendChild(btn);
+    }
+
+    // Smart Auto-Move: if strictly 1 legal move exists for current player
+    if (bothJoined && myTurn(g) && g.phase === 'move' && myLegalMoves.length === 1 && !state.actionBusy) {
+      const moveKey = `${g.eventTs}-${myLegalMoves[0].c}-${myLegalMoves[0].i}`;
+      if (state.lastAutoMoveKey !== moveKey) {
+        state.lastAutoMoveKey = moveKey;
+        if (state.autoMoveTimer) clearTimeout(state.autoMoveTimer);
+        const target = myLegalMoves[0];
+        state.autoMoveTimer = setTimeout(() => move(target.c, target.i), 450);
+      }
     }
   }
 
-  // ---------- ROOM MANAGEMENT (FIXED PLAYER 2 JOIN) ----------
+  // ---------- ROOM MANAGEMENT ----------
   async function enterRoom(code, create) {
     if (!state.uid) throw Error('Firebase abhi connect ho raha hai, 2 second baad try karo.');
     code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -1287,7 +1364,7 @@
       await set(rr, {
         createdAt: serverTimestamp(),
         players: { A: { uid: state.uid, name: playerName || 'Player 1', online: true } },
-        game: initialGame()
+        game: initialGame('A')
       });
       state.team = 'A';
     } else {
@@ -1313,6 +1390,8 @@
     }
 
     state.room = code;
+    state.lastEventTs = 0;
+    state.lastAutoMoveKey = null;
     $('lobby').classList.add('hidden');
     $('game').classList.remove('hidden');
     $('roomCode').textContent = code;
@@ -1368,14 +1447,10 @@
   };
 
   $('leaveBtn').onclick = async () => {
+    if (state.autoMoveTimer) clearTimeout(state.autoMoveTimer);
     if (state.unsubscribe) state.unsubscribe();
     if (state.room && state.team) {
-      await runTransaction(roomRef(), r => {
-        if (r?.players?.[state.team]?.uid === state.uid) {
-          r.players[state.team].online = false;
-        }
-        return r;
-      });
+      await set(ref(state.db, `rooms/${state.room}/players/${state.team}/online`), false).catch(() => {});
     }
     state.room = null;
     state.team = null;
