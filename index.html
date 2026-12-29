@@ -851,13 +851,14 @@
   };
 
   // ---------- CLASSIC 15x15 BOARD COORDINATES ----------
-  // Team A = Red (TL) + Yellow (BR)
-  // Team B = Green (TR) + Blue (BL)
+  // Team A = Red (Top-Left) + Yellow (Bottom-Right)
+  // Team B = Green (Top-Right) + Blue (Bottom-Left)
   const colors = ['red', 'green', 'yellow', 'blue'];
   const startIdx = { red: 0, green: 13, yellow: 26, blue: 39 };
   const safeSquares = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
   const HOME_STEP = 56;
 
+  // 52 outer track cells [row, col]
   const TRACK = [
     [6,1],[6,2],[6,3],[6,4],[6,5],
     [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
@@ -873,6 +874,7 @@
     [7,0],[6,0]
   ];
 
+  // Har colour ki apni isolated 5-cell home lane (steps 51..55)
   const HOME_LANES = {
     red:    [[7,1],[7,2],[7,3],[7,4],[7,5]],
     green:  [[1,7],[2,7],[3,7],[4,7],[5,7]],
@@ -934,7 +936,7 @@
   }
   buildBoardGrid();
 
-  // Create 16 persistent token buttons once for smooth CSS transitions
+  // Persistent 16 token elements: DOM recreate nahi hota, isliye CSS slide smooth chalta hai
   const tokenEls = {};
   (function initTokenElements() {
     const layer = $('tokenLayer');
@@ -976,7 +978,9 @@
   const state = {
     app: null, db: null, auth: null, uid: null,
     room: null, team: null, roomData: null, unsubscribe: null,
-    lastEventTs: 0, rollingAnim: false, actionBusy: false,
+    lastEventTs: 0, rollingAnim: false,
+    // actionBusy: Double-tap ya parallel Firebase transaction rokne ka lock
+    actionBusy: false,
     autoMoveTimer: null, lastAutoMoveKey: null
   };
 
@@ -984,7 +988,7 @@
     turn: starter,
     phase: 'roll',
     dice: null,
-    lastDice: 1,
+    lastDice: 1, // Default 1 taaki dice kabhi blank na dikhe
     sixCount: 0,
     winner: null,
     tokens: {
@@ -1003,7 +1007,7 @@
   const teamColors = t => t === 'A' ? ['red', 'yellow'] : ['green', 'blue'];
   const myTurn = g => Boolean(state.team && g.turn === state.team);
 
-  // STRICT: Checks team ownership + dice + bounds
+  // Strict check: sirf active team ki goti hi legal move mani jayegi
   function legal(g, c, i) {
     if (!g || g.winner || g.phase !== 'move') return false;
     if (teamOf(c) !== g.turn) return false;
@@ -1047,7 +1051,7 @@
     if (!bothJoined || !gNow || !myTurn(gNow) || gNow.phase !== 'roll' || gNow.winner) return;
 
     state.rollingAnim = true;
-    state.actionBusy = true;
+    state.actionBusy = true; // Lock ON jab tak roll + Firebase transaction complete na ho
     $('rollBtn').disabled = true;
     sfx.roll();
 
@@ -1064,7 +1068,7 @@
 
   async function commitRoll() {
     const n = 1 + Math.floor(Math.random() * 6);
-    renderDice(n, false, false);
+    renderDice(n, false, false); // Turant rolled number dikhao (no blank flicker)
     try {
       await runTransaction(roomRef(), room => {
         if (!room || !room.game || !room.players?.A || !room.players?.B) return;
@@ -1104,7 +1108,14 @@
     } catch (e) {
       $('message').textContent = e.message;
     } finally {
+      /*
+       * FIX (Roll Button Stuck Bug):
+       * Firebase ka onValue listener transaction complete hone se pehle hi render() chala deta hai,
+       * jab actionBusy abhi true hota hai — isliye rollBtn disabled reh jata tha.
+       * Yahan actionBusy = false karke render() dobara call karne se button turant unlock ho jata hai.
+       */
       state.actionBusy = false;
+      if (state.roomData) render(state.roomData);
     }
   }
 
@@ -1118,7 +1129,7 @@
       state.autoMoveTimer = null;
     }
 
-    state.actionBusy = true;
+    state.actionBusy = true; // Lock ON jab tak move transaction complete na ho
     try {
       await runTransaction(roomRef(), room => {
         if (!room || !room.game) return;
@@ -1134,6 +1145,7 @@
         let capturedCount = 0;
         const finished = p === HOME_STEP;
 
+        // Outer track (0..50) par capture check — same team ki goti kabhi nahi kategi
         if (p >= 0 && p <= 50) {
           const sq = (startIdx[c] + p) % 52;
           if (!safeSquares.has(sq)) {
@@ -1189,7 +1201,15 @@
     } catch (e) {
       $('message').textContent = e.message;
     } finally {
+      /*
+       * FIX (Extra Turn par Roll Button Enable Karna):
+       * 6 aane, capture hone, ya home pahunchne par phase wapas 'roll' hota hai.
+       * Transaction ke dauran onValue ne render() chalaya hoga jab actionBusy = true tha.
+       * Isliye lock release karte hi render() dubara chalana zaroori hai taaki Roll Dice button
+       * turant clickable ho jaye aur user ko dice box par click na karna pade.
+       */
       state.actionBusy = false;
+      if (state.roomData) render(state.roomData);
     }
   }
 
@@ -1274,13 +1294,14 @@
       $('winnerBanner').classList.add('hidden');
     }
 
-    // Always show the latest rolled number brightly (never blank)
+    // Hamesha latest rolled number bright dikhao (never blank)
     if (!state.rollingAnim) {
       const shownDice = g.dice || g.lastDice || 1;
       renderDice(shownDice, false, false);
     }
 
     const bothJoined = Boolean(pA && pB);
+    // Roll button sirf tab enable hoga jab dono players hon, tumhari turn ho, phase 'roll' ho, aur koi transaction pending na ho
     const canRoll = bothJoined && myTurn(g) && g.phase === 'roll' && !g.winner && !state.actionBusy;
     $('rollBtn').disabled = !canRoll;
 
@@ -1330,6 +1351,7 @@
       btn.disabled = !item.canMove;
     }
 
+    // Smart Auto-Move: agar sirf 1 hi legal goti chal sakti ho toh 450ms me khud chal jayegi
     if (bothJoined && myTurn(g) && g.phase === 'move' && myLegalMoves.length === 1 && !state.actionBusy) {
       const moveKey = `${g.eventTs}-${myLegalMoves[0].c}-${myLegalMoves[0].i}`;
       if (state.lastAutoMoveKey !== moveKey) {
@@ -1369,6 +1391,7 @@
         state.team = 'B';
         await set(ref(state.db, `rooms/${code}/players/B/online`), true);
       } else if (!room.players?.B) {
+        // Direct players/B node par transaction — cache null abort bug se bachne ke liye
         const bRef = ref(state.db, `rooms/${code}/players/B`);
         const tx = await runTransaction(bRef, current => {
           if (current !== null) return;
