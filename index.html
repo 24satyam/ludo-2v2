@@ -49,16 +49,16 @@
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    padding: 12px;
+    padding: 14px 12px;
     transition: background 0.25s ease;
   }
 
   .wrap {
     width: 100%;
-    max-width: 640px;
+    max-width: 620px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
   }
 
   /* ---------- HEADER ---------- */
@@ -66,16 +66,16 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
 
   .brand {
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 900;
     letter-spacing: -0.5px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
 
   .brand span {
@@ -91,32 +91,21 @@
     gap: 8px;
   }
 
-  .pill {
-    padding: 6px 12px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    background: rgba(17, 26, 41, 0.8);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
   .status-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: #f59e0b;
+    display: inline-block;
+    flex-shrink: 0;
   }
 
   .status-dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
   .status-dot.error { background: #ef4444; }
 
   .icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     border: 1px solid var(--line);
     background: var(--panel);
@@ -126,6 +115,102 @@
     cursor: pointer;
     font-size: 15px;
     padding: 0;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .info-toggle-btn {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .info-toggle-btn.open {
+    border-color: var(--accent);
+    background: var(--panel-2);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+  }
+
+  .info-toggle-btn .chev {
+    font-size: 10px;
+    transition: transform 0.2s ease;
+  }
+
+  .info-toggle-btn.open .chev {
+    transform: rotate(180deg);
+  }
+
+  /* ---------- COLLAPSIBLE INFO ACCORDION ---------- */
+  .info-accordion {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 14px 16px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .info-conn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  .room-code {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #fff;
+  }
+
+  .room-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .room-btns .btn {
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 10px;
+    flex: 1;
+    min-width: 85px;
+  }
+
+  .rules-box {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
   }
 
   /* ---------- BUTTONS & INPUTS ---------- */
@@ -193,6 +278,12 @@
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
   }
 
+  .game-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
   .hidden { display: none !important; }
   .muted { color: var(--muted); }
   .small { font-size: 12px; }
@@ -251,52 +342,33 @@
     gap: 8px;
   }
 
-  /* ---------- GAME BAR & TEAM CARDS ---------- */
-  .room-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
-
-  .room-code {
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    color: #fff;
-  }
-
-  .room-btns { display: flex; gap: 6px; }
-  .room-btns .btn { padding: 7px 12px; font-size: 12px; border-radius: 10px; }
-
+  /* ---------- LIVE TEAM CARDS ---------- */
   .teams {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 12px;
   }
 
   .team-card {
-    background: var(--panel-2);
+    background: var(--panel);
     border: 2px solid var(--line);
     border-radius: 16px;
-    padding: 10px 12px;
+    padding: 12px 14px;
     transition: all 0.25s ease;
   }
 
   .team-card.active {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-glow);
-    background: #1a2942;
+    background: #16243b;
   }
 
   .team-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 4px;
+    gap: 6px;
+    margin-bottom: 6px;
   }
 
   .team-name {
@@ -356,7 +428,6 @@
     user-select: none;
   }
 
-  /* Subtle block number label (1..52, R1..B5) */
   .cell-num {
     position: absolute;
     top: 1px;
@@ -380,7 +451,6 @@
     color: rgba(66, 32, 6, 0.78);
   }
 
-  /* Last move trail highlight (visible until next dice roll) */
   .cell.move-from {
     box-shadow: inset 0 0 0 2.5px #f59e0b;
     background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(245, 158, 11, 0.14));
@@ -534,7 +604,6 @@
   }
   .token.blue { background: radial-gradient(circle at 35% 30%, #60a5fa, var(--blue) 60%, var(--blue-dark)); }
 
-  /* Stacked tokens stay compact even when glowing so neighbour/opponent tokens stay clearly visible */
   .token.stacked {
     width: 3.9%;
     height: 3.9%;
@@ -626,14 +695,14 @@
 
   /* ---------- CONTROLS & PIP DICE ---------- */
   .controls-panel {
-    background: var(--panel-2);
+    background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 18px;
-    padding: 14px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: 12px;
+    gap: 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
   }
 
   .controls-row {
@@ -651,7 +720,8 @@
   .log-text {
     font-size: 13px;
     color: var(--muted);
-    margin-top: 2px;
+    margin-top: 3px;
+    line-height: 1.4;
   }
 
   .dice-box {
@@ -699,7 +769,7 @@
   .dice-box.six .pip.on { background: var(--red); }
 
   .action-row { display: flex; gap: 8px; }
-  .action-row .btn { flex: 1; }
+  .action-row .btn { flex: 1; padding: 14px 18px; font-size: 16px; }
 
   /* ---------- WINNER BANNER ---------- */
   .winner-banner {
@@ -708,7 +778,6 @@
     border-radius: 16px;
     padding: 14px;
     text-align: center;
-    margin-bottom: 10px;
   }
 
   .winner-banner h3 { font-size: 18px; margin-bottom: 4px; }
@@ -792,27 +861,59 @@
     border-color: #cbd5e1;
   }
 
-  @media (max-width: 440px) {
-    body { padding: 8px; }
-    .panel { padding: 14px; border-radius: 18px; }
+  /* ---------- SPACIOUS MOBILE TWEAKS ---------- */
+  @media (max-width: 480px) {
+    body { padding: 10px 8px; }
+    .wrap { gap: 12px; }
+    .brand { font-size: 18px; }
+    .panel { padding: 16px; border-radius: 18px; }
+    .board-shell { padding: 5px; border-radius: 16px; }
+    .team-card { padding: 10px 12px; }
+    .controls-panel { padding: 14px; }
     .team-preview { grid-template-columns: 1fr; }
-    .dice-box { width: 56px; height: 56px; padding: 8px; }
+    .dice-box { width: 58px; height: 58px; padding: 8px; }
   }
 </style>
 </head>
 <body>
 <main class="wrap">
+  <!-- COMPACT TOP HEADER -->
   <header class="top">
-    <div class="brand">🎲 LUDO <span>CLASSIC 2v2</span></div>
+    <div class="brand">🎲 LUDO <span>2v2</span></div>
     <div class="top-actions">
       <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode">🌙</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Sound">🔊</button>
-      <div class="pill">
+      <button class="info-toggle-btn" id="infoBtn" title="Room Info & Rules">
         <span class="status-dot" id="connDot"></span>
-        <span id="connection">Connecting…</span>
-      </div>
+        <span>Info</span>
+        <span class="chev">▼</span>
+      </button>
     </div>
   </header>
+
+  <!-- COLLAPSIBLE INFO ACCORDION (Hidden by default) -->
+  <section class="info-accordion hidden" id="infoAccordion">
+    <div class="info-row">
+      <div class="info-conn">
+        <span class="status-dot" id="connDotInner"></span>
+        <span id="connection">Connecting…</span>
+      </div>
+      <div id="infoRoomBlock" class="hidden" style="text-align:right;">
+        <div class="muted" style="font-size:10px; font-weight:700; letter-spacing:1px;">ROOM CODE</div>
+        <div class="room-code" id="roomCode">------</div>
+      </div>
+    </div>
+
+    <div class="room-btns hidden" id="infoRoomBtns">
+      <button class="btn secondary" id="copyBtn">📋 Copy Code</button>
+      <button class="btn secondary" id="shareBtn">🔗 Invite Link</button>
+      <button class="btn danger" id="leaveBtn">Leave Room</button>
+    </div>
+
+    <div class="rules-box">
+      <strong>Classic Rules:</strong> 6 par apni team ki goti bahar niklegi • Exact number se Home pahuncho • 6, capture ya Home par extra turn • 3 lagatar 6 aane par turn cancel • ★ squares safe hain • Sirf 1 legal move hone par auto-move hoga.
+    </div>
+  </section>
 
   <!-- LOBBY -->
   <section class="panel" id="lobby">
@@ -853,25 +954,14 @@
     </div>
   </section>
 
-  <!-- GAME -->
-  <section class="panel hidden" id="game">
-    <div class="room-bar">
-      <div>
-        <div class="muted" style="font-size:10px; font-weight:700; letter-spacing:1px;">ROOM CODE</div>
-        <div class="room-code" id="roomCode">------</div>
-      </div>
-      <div class="room-btns">
-        <button class="btn secondary" id="copyBtn">📋 Code</button>
-        <button class="btn secondary" id="shareBtn">🔗 Invite</button>
-        <button class="btn danger" id="leaveBtn">Leave</button>
-      </div>
-    </div>
-
+  <!-- LIVE GAME SCREEN (Only Player 1, Player 2, Board & Dice) -->
+  <section class="game-stage hidden" id="game">
     <div class="winner-banner hidden" id="winnerBanner">
       <h3 id="winnerText">🏆 Winner!</h3>
       <button class="btn primary" id="rematchBtn" style="margin-top:6px;">🔄 Play Again</button>
     </div>
 
+    <!-- PLAYER 1 & PLAYER 2 -->
     <div class="teams">
       <div class="team-card" id="cardA">
         <div class="team-head">
@@ -952,12 +1042,12 @@
       </div>
     </div>
 
-    <!-- CONTROLS -->
+    <!-- DICE & CONTROLS -->
     <div class="controls-panel">
       <div class="controls-row">
         <div>
           <div class="turn-title" id="turnText">Waiting for opponent…</div>
-          <div class="log-text" id="message">Share room code with your friend.</div>
+          <div class="log-text" id="message">Upar Info par tap karke room code share karo.</div>
         </div>
         <div class="dice-box" id="diceBox" title="Roll Dice">
           <span class="pip"></span><span class="pip"></span><span class="pip"></span>
@@ -969,10 +1059,6 @@
         <button class="btn primary" id="rollBtn" disabled>🎲 Roll Dice</button>
       </div>
     </div>
-
-    <p class="small muted" style="margin-top:10px; line-height:1.5;">
-      <strong>Classic Rules:</strong> 6 par apni team ki goti bahar niklegi • Exact number se Home pahuncho • 6, capture ya Home par extra turn • 3 lagatar 6 aane par turn cancel • ★ squares safe hain • Sirf 1 legal move hone par auto-move hoga.
-    </p>
   </section>
 </main>
 
@@ -1002,6 +1088,17 @@
   };
 
   const $ = id => document.getElementById(id);
+
+  // ---------- COLLAPSIBLE INFO ACCORDION ----------
+  function setInfoOpen(open) {
+    $('infoAccordion').classList.toggle('hidden', !open);
+    $('infoBtn').classList.toggle('open', open);
+  }
+
+  $('infoBtn').onclick = () => {
+    const isHidden = $('infoAccordion').classList.contains('hidden');
+    setInfoOpen(isHidden);
+  };
 
   // ---------- DARK / NIGHT MODE TOGGLE ----------
   function applyNightMode(enabled) {
@@ -1061,7 +1158,6 @@
   const safeSquares = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
   const HOME_STEP = 56;
 
-  // 52 outer track cells [row, col] numbered 1..52
   const TRACK = [
     [6,1],[6,2],[6,3],[6,4],[6,5],
     [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
@@ -1077,7 +1173,6 @@
     [7,0],[6,0]
   ];
 
-  // Har colour ki isolated 5-cell home lane (R1..R5, G1..G5, Y1..Y5, B1..B5)
   const HOME_LANES = {
     red:    [[7,1],[7,2],[7,3],[7,4],[7,5]],
     green:  [[1,7],[2,7],[3,7],[4,7],[5,7]],
@@ -1099,7 +1194,6 @@
     blue:   [[45.5, 57.5], [50, 57.5], [54.5, 57.5], [50, 54.5]]
   };
 
-  // Map of "r,c" -> cell DOM element for fast last-move highlighting
   const cellDomMap = new Map();
 
   function buildBoardGrid() {
@@ -1160,7 +1254,6 @@
   }
   buildBoardGrid();
 
-  // Helper: step -> human-readable block label (Yard, #1..#52, R1..B5, Home)
   function stepToLabel(c, p) {
     if (p === -1) return 'Yard';
     if (p === HOME_STEP) return 'Home';
@@ -1168,7 +1261,6 @@
     return `${c[0].toUpperCase()}${p - 50}`;
   }
 
-  // Helper: step -> grid [r, col] for highlighting from/to cells
   function stepToGridKey(c, p) {
     if (p >= 0 && p <= 50) {
       const [r, col] = TRACK[(startIdx[c] + p) % 52];
@@ -1181,7 +1273,6 @@
     return null;
   }
 
-  // Persistent 16 token elements
   const tokenEls = {};
   (function initTokenElements() {
     const layer = $('tokenLayer');
@@ -1226,7 +1317,6 @@
     $('tokenPicker').classList.remove('hidden');
   }
 
-  // If 2+ movable tokens of the current player share the tapped square, open picker
   function onTokenTap(c, i) {
     const g = state.roomData?.game;
     if (!g || !myTurn(g) || teamOf(c) !== state.team || !legal(g, c, i)) return;
@@ -1373,7 +1463,7 @@
         const who = room.players?.[state.team]?.name || (state.team === 'A' ? 'Player 1' : 'Player 2');
         g.dice = n;
         g.lastDice = n;
-        g.lastMove = null; // Clear previous move highlight on next dice roll
+        g.lastMove = null;
         g.eventTs = Date.now();
         g.eventType = 'roll';
 
@@ -1434,7 +1524,6 @@
         const p = wasInYard ? 0 : oldP + d;
         g.tokens[c][i] = p;
 
-        // Save from -> to grid keys for visual highlight until next dice roll
         g.lastMove = {
           from: stepToGridKey(c, oldP),
           to: stepToGridKey(c, p)
@@ -1539,7 +1628,6 @@
     return { ...cellCenterPct(r, col), key: `lane-${c}-${p}` };
   }
 
-  // Spacious offsets so stacked tokens never hide each other even while glowing
   function stackOffset(idx, count) {
     if (count <= 1) return [0, 0];
     if (count === 2) return idx === 0 ? [-1.55, 0] : [1.55, 0];
@@ -1563,7 +1651,6 @@
       else if (g.eventType === 'win') sfx.win();
     }
 
-    // Highlight last move (from -> to) until next dice roll
     for (const el of cellDomMap.values()) {
       el.classList.remove('move-from', 'move-to');
     }
@@ -1655,7 +1742,6 @@
       btn.disabled = !item.canMove;
     }
 
-    // Smart Auto-Move: agar sirf 1 hi legal goti chal sakti ho toh 450ms me khud chal jayegi
     if (bothJoined && myTurn(g) && g.phase === 'move' && myLegalMoves.length === 1 && !state.actionBusy) {
       const moveKey = `${g.eventTs}-${myLegalMoves[0].c}-${myLegalMoves[0].i}`;
       if (state.lastAutoMoveKey !== moveKey) {
@@ -1713,6 +1799,9 @@
     $('lobby').classList.add('hidden');
     $('game').classList.remove('hidden');
     $('roomCode').textContent = code;
+    $('infoRoomBlock').classList.remove('hidden');
+    $('infoRoomBtns').classList.remove('hidden');
+    setInfoOpen(false);
 
     const url = new URL(location.href);
     url.searchParams.set('room', code);
@@ -1750,7 +1839,7 @@
 
   $('copyBtn').onclick = () => {
     navigator.clipboard?.writeText(state.room)
-      .then(() => { $('message').textContent = 'Room code copy ho gaya!'; })
+      .then(() => { $('message').textContent = 'Room code copy ho gaya!'; setInfoOpen(false); })
       .catch(() => { $('message').textContent = 'Room code: ' + state.room; });
   };
 
@@ -1760,12 +1849,13 @@
       navigator.share({ title: 'Ludo 2v2 Classic', text: `Mere saath Ludo khelo! Room: ${state.room}`, url: link }).catch(() => {});
     } else {
       navigator.clipboard?.writeText(link)
-        .then(() => { $('message').textContent = 'Invite link copy ho gaya! Friend ko bhejo.'; });
+        .then(() => { $('message').textContent = 'Invite link copy ho gaya! Friend ko bhejo.'; setInfoOpen(false); });
     }
   };
 
   $('leaveBtn').onclick = async () => {
     closePicker();
+    setInfoOpen(false);
     if (state.autoMoveTimer) clearTimeout(state.autoMoveTimer);
     if (state.unsubscribe) state.unsubscribe();
     if (state.room && state.team) {
@@ -1776,6 +1866,8 @@
     const url = new URL(location.href);
     url.searchParams.delete('room');
     history.replaceState({}, '', url);
+    $('infoRoomBlock').classList.add('hidden');
+    $('infoRoomBtns').classList.add('hidden');
     $('game').classList.add('hidden');
     $('lobby').classList.remove('hidden');
   };
@@ -1795,14 +1887,17 @@
           state.uid = u.uid;
           $('connection').textContent = 'Connected';
           $('connDot').className = 'status-dot online';
+          $('connDotInner').className = 'status-dot online';
         } else {
           $('connection').textContent = 'Disconnected';
           $('connDot').className = 'status-dot';
+          $('connDotInner').className = 'status-dot';
         }
       });
     } catch (e) {
       $('connection').textContent = 'Error';
       $('connDot').className = 'status-dot error';
+      $('connDotInner').className = 'status-dot error';
       console.error(e);
     }
   })();
