@@ -967,7 +967,7 @@
     box.classList.toggle('rolling', rolling);
     box.classList.toggle('six', val === 6);
     box.classList.toggle('dim', dimmed);
-    const active = new Set(PIP_MAP[val] || []);
+    const active = new Set(PIP_MAP[val] || PIP_MAP[1]);
     const pips = box.querySelectorAll('.pip');
     pips.forEach((p, idx) => p.classList.toggle('on', active.has(idx)));
   }
@@ -984,7 +984,7 @@
     turn: starter,
     phase: 'roll',
     dice: null,
-    lastDice: null,
+    lastDice: 1,
     sixCount: 0,
     winner: null,
     tokens: {
@@ -1064,6 +1064,7 @@
 
   async function commitRoll() {
     const n = 1 + Math.floor(Math.random() * 6);
+    renderDice(n, false, false);
     try {
       await runTransaction(roomRef(), room => {
         if (!room || !room.game || !room.players?.A || !room.players?.B) return;
@@ -1109,7 +1110,6 @@
 
   async function move(c, i) {
     if (!state.room || state.actionBusy) return;
-    // Local pre-check
     const gNow = state.roomData?.game;
     if (!gNow || !myTurn(gNow) || teamOf(c) !== state.team || !legal(gNow, c, i)) return;
 
@@ -1123,7 +1123,6 @@
       await runTransaction(roomRef(), room => {
         if (!room || !room.game) return;
         const g = room.game;
-        // Strict server-side transaction validation
         if (g.winner || g.turn !== state.team || g.phase !== 'move') return;
         if (teamOf(c) !== state.team || !legal(g, c, i)) return;
 
@@ -1135,7 +1134,6 @@
         let capturedCount = 0;
         const finished = p === HOME_STEP;
 
-        // Check capture on outer track (steps 0..50) — never captures teammate color
         if (p >= 0 && p <= 50) {
           const sq = (startIdx[c] + p) % 52;
           if (!safeSquares.has(sq)) {
@@ -1198,7 +1196,6 @@
   function resetMatch() {
     runTransaction(roomRef(), room => {
       if (!room) return;
-      // Loser gets first turn in rematch
       const nextStarter = room.game?.winner === 'A' ? 'B' : 'A';
       room.game = initialGame(nextStarter);
       return room;
@@ -1228,7 +1225,6 @@
     return { ...cellCenterPct(r, col), key: `lane-${c}-${p}` };
   }
 
-  // Dynamic micro-offset so 2 to 16 stacked tokens never completely hide each other
   function stackOffset(idx, count) {
     if (count <= 1) return [0, 0];
     if (count === 2) return idx === 0 ? [-1.35, 0] : [1.35, 0];
@@ -1243,7 +1239,6 @@
     state.roomData = room;
     const g = room.game;
 
-    // Trigger SFX on new remote/local events
     if (g.eventTs && g.eventTs !== state.lastEventTs) {
       state.lastEventTs = g.eventTs;
       if (g.eventType === 'roll' && g.turn !== state.team) sfx.roll();
@@ -1279,10 +1274,10 @@
       $('winnerBanner').classList.add('hidden');
     }
 
-    // Keep last rolled dice visible (dimmed if turn already passed)
+    // Always show the latest rolled number brightly (never blank)
     if (!state.rollingAnim) {
-      const shownDice = g.dice ?? g.lastDice;
-      renderDice(shownDice, false, g.dice == null && shownDice != null);
+      const shownDice = g.dice || g.lastDice || 1;
+      renderDice(shownDice, false, false);
     }
 
     const bothJoined = Boolean(pA && pB);
@@ -1305,7 +1300,6 @@
 
     $('message').textContent = g.last || '';
 
-    // Group tokens by cell for clean stacking
     const groups = new Map();
     const tokenItems = [];
     const myLegalMoves = [];
@@ -1322,7 +1316,6 @@
       });
     }
 
-    // Update persistent token DOM elements (preserves smooth CSS slide!)
     for (const item of tokenItems) {
       const grp = groups.get(item.pos.key);
       const idx = grp.indexOf(item);
@@ -1337,7 +1330,6 @@
       btn.disabled = !item.canMove;
     }
 
-    // Smart Auto-Move: if strictly 1 legal move exists for current player
     if (bothJoined && myTurn(g) && g.phase === 'move' && myLegalMoves.length === 1 && !state.actionBusy) {
       const moveKey = `${g.eventTs}-${myLegalMoves[0].c}-${myLegalMoves[0].i}`;
       if (state.lastAutoMoveKey !== moveKey) {
