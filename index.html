@@ -50,6 +50,7 @@
     display: flex;
     justify-content: center;
     padding: 12px;
+    transition: background 0.25s ease;
   }
 
   .wrap {
@@ -342,6 +343,7 @@
     grid-template-columns: repeat(15, 1fr);
     grid-template-rows: repeat(15, 1fr);
     border: 2px solid #1e293b;
+    transition: background 0.25s ease;
   }
 
   .cell {
@@ -408,6 +410,7 @@
     padding: 10%;
     gap: 10%;
     position: relative;
+    transition: background 0.25s ease;
   }
 
   .yard-label {
@@ -568,7 +571,7 @@
     padding: 10px;
     gap: 4px;
     cursor: pointer;
-    transition: transform 0.15s ease, opacity 0.2s ease;
+    transition: transform 0.15s ease, opacity 0.2s ease, background 0.25s ease;
   }
 
   .dice-box.dim { opacity: 0.65; }
@@ -614,6 +617,81 @@
 
   .winner-banner h3 { font-size: 18px; margin-bottom: 4px; }
 
+  /* ---------- DARK / NIGHT MODE (Eye-Friendly Board & Dice) ---------- */
+  body.night-mode {
+    --bg: #04070d;
+    --panel: #0b111d;
+    --panel-2: #111a2b;
+    --line: #1e2c44;
+    --board-bg: #151f30;
+    --cell-border: #26354d;
+  }
+
+  body.night-mode .board-shell {
+    background: #090e18;
+    border-color: #1e2c44;
+  }
+
+  body.night-mode .board {
+    border-color: #2b3c57;
+  }
+
+  body.night-mode .cell.safe-star {
+    background: #1e2c44;
+    color: #94a3b8;
+  }
+
+  body.night-mode .cell.red-fill,
+  body.night-mode .cell.green-fill,
+  body.night-mode .cell.yellow-fill,
+  body.night-mode .cell.blue-fill {
+    filter: brightness(0.78) saturate(0.88);
+    border-color: rgba(15, 23, 42, 0.45);
+  }
+
+  body.night-mode .yard {
+    filter: brightness(0.8) saturate(0.85);
+    border-color: #0f172a;
+  }
+
+  body.night-mode .yard-inner {
+    background: #0d1524;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65);
+  }
+
+  body.night-mode .yard-label {
+    color: #cbd5e1;
+    opacity: 0.65;
+  }
+
+  body.night-mode .yard.red .yard-slot { background: rgba(225, 29, 72, 0.22); }
+  body.night-mode .yard.green .yard-slot { background: rgba(22, 163, 74, 0.22); }
+  body.night-mode .yard.yellow .yard-slot { background: rgba(234, 179, 8, 0.22); color: #facc15; }
+  body.night-mode .yard.blue .yard-slot { background: rgba(37, 99, 235, 0.22); }
+
+  body.night-mode .home-center {
+    background: #0d1524;
+    filter: brightness(0.82) saturate(0.88);
+  }
+
+  body.night-mode .dice-box {
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    border-color: #334155;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65), inset 0 -4px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  body.night-mode .pip.on {
+    background: #e2e8f0;
+  }
+
+  body.night-mode .dice-box.six .pip.on {
+    background: #fb7185;
+  }
+
+  body.night-mode .token {
+    border-color: #cbd5e1;
+  }
+
   @media (max-width: 440px) {
     body { padding: 8px; }
     .panel { padding: 14px; border-radius: 18px; }
@@ -627,6 +705,7 @@
   <header class="top">
     <div class="brand">🎲 LUDO <span>CLASSIC 2v2</span></div>
     <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode">🌙</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Sound">🔊</button>
       <div class="pill">
         <span class="status-dot" id="connDot"></span>
@@ -814,6 +893,22 @@
   };
 
   const $ = id => document.getElementById(id);
+
+  // ---------- DARK / NIGHT MODE TOGGLE ----------
+  function applyNightMode(enabled) {
+    document.body.classList.toggle('night-mode', enabled);
+    $('themeBtn').textContent = enabled ? '☀️' : '🌙';
+    $('themeBtn').title = enabled ? 'Switch to Classic Mode' : 'Switch to Night Dark Mode';
+    try { localStorage.setItem('ludo_night_mode', enabled ? '1' : '0'); } catch {}
+  }
+
+  try {
+    applyNightMode(localStorage.getItem('ludo_night_mode') === '1');
+  } catch {}
+
+  $('themeBtn').onclick = () => {
+    applyNightMode(!document.body.classList.contains('night-mode'));
+  };
 
   // ---------- SOUND ENGINE (Web Audio API) ----------
   let soundOn = true;
