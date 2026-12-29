@@ -356,6 +356,41 @@
     user-select: none;
   }
 
+  /* Subtle block number label (1..52, R1..B5) */
+  .cell-num {
+    position: absolute;
+    top: 1px;
+    left: 2px;
+    font-size: clamp(6px, 1.45vw, 8.5px);
+    font-weight: 800;
+    line-height: 1;
+    color: #475569;
+    opacity: 0.72;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .cell.red-fill .cell-num,
+  .cell.green-fill .cell-num,
+  .cell.blue-fill .cell-num {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .cell.yellow-fill .cell-num {
+    color: rgba(66, 32, 6, 0.78);
+  }
+
+  /* Last move trail highlight (visible until next dice roll) */
+  .cell.move-from {
+    box-shadow: inset 0 0 0 2.5px #f59e0b;
+    background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(245, 158, 11, 0.14));
+  }
+
+  .cell.move-to {
+    box-shadow: inset 0 0 0 2.5px #0284c7, inset 0 0 10px rgba(56, 189, 248, 0.55);
+    background-image: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(14, 165, 233, 0.18));
+  }
+
   .cell.red-fill { background: var(--red); color: #fff; border-color: rgba(255,255,255,0.28); }
   .cell.green-fill { background: var(--green); color: #fff; border-color: rgba(255,255,255,0.28); }
   .cell.yellow-fill { background: var(--yellow); color: #422006; border-color: rgba(0,0,0,0.12); }
@@ -468,15 +503,15 @@
 
   .token {
     position: absolute;
-    width: 5.4%;
-    height: 5.4%;
+    width: 5.2%;
+    height: 5.2%;
     border-radius: 50%;
     transform: translate(-50%, -50%);
     pointer-events: auto;
     cursor: default;
-    border: 2.5px solid #ffffff;
+    border: 2px solid #ffffff;
     box-shadow:
-      0 3px 6px rgba(0, 0, 0, 0.45),
+      0 2px 5px rgba(0, 0, 0, 0.45),
       inset 0 -3px 5px rgba(0, 0, 0, 0.3),
       inset 0 2px 3px rgba(255, 255, 255, 0.65);
     display: grid;
@@ -499,34 +534,95 @@
   }
   .token.blue { background: radial-gradient(circle at 35% 30%, #60a5fa, var(--blue) 60%, var(--blue-dark)); }
 
+  /* Stacked tokens stay compact even when glowing so neighbour/opponent tokens stay clearly visible */
   .token.stacked {
-    width: 4.1%;
-    height: 4.1%;
+    width: 3.9%;
+    height: 3.9%;
     font-size: clamp(7px, 1.5vw, 9px);
-    border-width: 2px;
+    border-width: 1.5px;
   }
 
   .token.movable {
     cursor: pointer;
-    z-index: 40 !important;
-    width: 5.6% !important;
-    height: 5.6% !important;
-    animation: hopPulse 0.85s infinite ease-in-out;
+    z-index: 30;
+    animation: hopPulse 0.9s infinite ease-in-out;
   }
 
   .token.movable::after {
     content: '';
     position: absolute;
-    inset: -5px;
+    inset: -3.5px;
     border-radius: 50%;
-    border: 2.5px solid #0f172a;
-    box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(56, 189, 248, 0.95);
+    border: 2px solid #0f172a;
+    box-shadow: 0 0 0 1.5px #fff, 0 0 8px rgba(56, 189, 248, 0.95);
+    pointer-events: none;
+  }
+
+  .token.stacked.movable::after {
+    inset: -2.5px;
+    border-width: 1.5px;
   }
 
   @keyframes hopPulse {
-    0%, 100% { transform: translate(-50%, -50%) scale(1.06); }
-    50% { transform: translate(-50%, -62%) scale(1.18); }
+    0%, 100% { transform: translate(-50%, -50%) scale(1.02); }
+    50% { transform: translate(-50%, -56%) scale(1.1); }
   }
+
+  /* ---------- STACKED TOKEN PICKER MODAL ---------- */
+  .picker-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 13, 0.72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .picker-card {
+    width: 100%;
+    max-width: 340px;
+    background: var(--panel);
+    border: 1.5px solid var(--accent);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .picker-title {
+    font-size: 16px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .picker-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .picker-opt {
+    padding: 14px 10px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+    cursor: pointer;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    transition: transform 0.12s ease;
+  }
+
+  .picker-opt:active { transform: scale(0.96); }
+  .picker-opt.red { background: var(--red); }
+  .picker-opt.green { background: var(--green); }
+  .picker-opt.yellow { background: var(--yellow); color: #422006; }
+  .picker-opt.blue { background: var(--blue); }
 
   /* ---------- CONTROLS & PIP DICE ---------- */
   .controls-panel {
@@ -617,7 +713,7 @@
 
   .winner-banner h3 { font-size: 18px; margin-bottom: 4px; }
 
-  /* ---------- DARK / NIGHT MODE (Eye-Friendly Board & Dice) ---------- */
+  /* ---------- DARK / NIGHT MODE ---------- */
   body.night-mode {
     --bg: #04070d;
     --panel: #0b111d;
@@ -634,6 +730,10 @@
 
   body.night-mode .board {
     border-color: #2b3c57;
+  }
+
+  body.night-mode .cell-num {
+    color: #94a3b8;
   }
 
   body.night-mode .cell.safe-star {
@@ -876,6 +976,15 @@
   </section>
 </main>
 
+<!-- STACKED TOKEN PICKER MODAL -->
+<div class="picker-backdrop hidden" id="tokenPicker">
+  <div class="picker-card">
+    <div class="picker-title" id="pickerTitle">Konsi goti chalani hai?</div>
+    <div class="picker-list" id="pickerList"></div>
+    <button class="btn secondary" id="pickerCancel" style="width:100%;">Cancel</button>
+  </div>
+</div>
+
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
   import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -946,14 +1055,13 @@
   };
 
   // ---------- CLASSIC 15x15 BOARD COORDINATES ----------
-  // Team A = Red (Top-Left) + Yellow (Bottom-Right)
-  // Team B = Green (Top-Right) + Blue (Bottom-Left)
   const colors = ['red', 'green', 'yellow', 'blue'];
+  const colorTag = { red: '🔴 Red', green: '🟢 Green', yellow: '🟡 Yellow', blue: '🔵 Blue' };
   const startIdx = { red: 0, green: 13, yellow: 26, blue: 39 };
   const safeSquares = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
   const HOME_STEP = 56;
 
-  // 52 outer track cells [row, col]
+  // 52 outer track cells [row, col] numbered 1..52
   const TRACK = [
     [6,1],[6,2],[6,3],[6,4],[6,5],
     [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
@@ -969,7 +1077,7 @@
     [7,0],[6,0]
   ];
 
-  // Har colour ki apni isolated 5-cell home lane (steps 51..55)
+  // Har colour ki isolated 5-cell home lane (R1..R5, G1..G5, Y1..Y5, B1..B5)
   const HOME_LANES = {
     red:    [[7,1],[7,2],[7,3],[7,4],[7,5]],
     green:  [[1,7],[2,7],[3,7],[4,7],[5,7]],
@@ -991,13 +1099,24 @@
     blue:   [[45.5, 57.5], [50, 57.5], [54.5, 57.5], [50, 54.5]]
   };
 
+  // Map of "r,c" -> cell DOM element for fast last-move highlighting
+  const cellDomMap = new Map();
+
   function buildBoardGrid() {
     const board = $('board');
     const frag = document.createDocumentFragment();
 
+    const trackNumMap = new Map();
+    TRACK.forEach(([r, col], idx) => trackNumMap.set(`${r},${col}`, String(idx + 1)));
+
     const homeLaneMap = new Map();
+    const laneNumMap = new Map();
     for (const c of colors) {
-      HOME_LANES[c].forEach(([r, col]) => homeLaneMap.set(`${r},${col}`, `${c}-fill`));
+      const prefix = c[0].toUpperCase();
+      HOME_LANES[c].forEach(([r, col], idx) => {
+        homeLaneMap.set(`${r},${col}`, `${c}-fill`);
+        laneNumMap.set(`${r},${col}`, `${prefix}${idx + 1}`);
+      });
     }
 
     const startMap = new Map([
@@ -1024,6 +1143,16 @@
         else if (homeLaneMap.has(key)) div.className += ' ' + homeLaneMap.get(key);
         else if (starSet.has(key)) div.className += ' safe-star';
         else if (arrowMap.has(key)) div.className += ' ' + arrowMap.get(key);
+
+        const label = trackNumMap.get(key) || laneNumMap.get(key);
+        if (label) {
+          const num = document.createElement('span');
+          num.className = 'cell-num';
+          num.textContent = label;
+          div.appendChild(num);
+        }
+
+        cellDomMap.set(key, div);
         frag.appendChild(div);
       }
     }
@@ -1031,7 +1160,28 @@
   }
   buildBoardGrid();
 
-  // Persistent 16 token elements: DOM recreate nahi hota, isliye CSS slide smooth chalta hai
+  // Helper: step -> human-readable block label (Yard, #1..#52, R1..B5, Home)
+  function stepToLabel(c, p) {
+    if (p === -1) return 'Yard';
+    if (p === HOME_STEP) return 'Home';
+    if (p >= 0 && p <= 50) return `#${((startIdx[c] + p) % 52) + 1}`;
+    return `${c[0].toUpperCase()}${p - 50}`;
+  }
+
+  // Helper: step -> grid [r, col] for highlighting from/to cells
+  function stepToGridKey(c, p) {
+    if (p >= 0 && p <= 50) {
+      const [r, col] = TRACK[(startIdx[c] + p) % 52];
+      return `${r},${col}`;
+    }
+    if (p >= 51 && p <= 55) {
+      const [r, col] = HOME_LANES[c][p - 51];
+      return `${r},${col}`;
+    }
+    return null;
+  }
+
+  // Persistent 16 token elements
   const tokenEls = {};
   (function initTokenElements() {
     const layer = $('tokenLayer');
@@ -1042,12 +1192,62 @@
         btn.className = `token ${c}`;
         btn.textContent = i + 1;
         btn.disabled = true;
-        btn.onclick = () => move(c, i);
+        btn.onclick = () => onTokenTap(c, i);
         layer.appendChild(btn);
         tokenEls[c].push(btn);
       }
     }
   })();
+
+  // ---------- STACKED TOKEN PICKER ----------
+  function closePicker() {
+    $('tokenPicker').classList.add('hidden');
+  }
+
+  $('pickerCancel').onclick = closePicker;
+  $('tokenPicker').onclick = e => {
+    if (e.target === $('tokenPicker')) closePicker();
+  };
+
+  function openTokenPicker(squareLabel, options) {
+    $('pickerTitle').textContent = `${squareLabel} par konsi goti chalani hai?`;
+    const list = $('pickerList');
+    list.innerHTML = '';
+    for (const opt of options) {
+      const b = document.createElement('button');
+      b.className = `picker-opt ${opt.c}`;
+      b.textContent = `${colorTag[opt.c]} #${opt.i + 1}`;
+      b.onclick = () => {
+        closePicker();
+        move(opt.c, opt.i);
+      };
+      list.appendChild(b);
+    }
+    $('tokenPicker').classList.remove('hidden');
+  }
+
+  // If 2+ movable tokens of the current player share the tapped square, open picker
+  function onTokenTap(c, i) {
+    const g = state.roomData?.game;
+    if (!g || !myTurn(g) || teamOf(c) !== state.team || !legal(g, c, i)) return;
+    const tappedPos = getBaseCoords(c, g.tokens[c][i], i);
+
+    const sameSquareMovable = [];
+    for (const col of teamColors(state.team)) {
+      g.tokens[col].forEach((p, idx) => {
+        if (legal(g, col, idx)) {
+          const pos = getBaseCoords(col, p, idx);
+          if (pos.key === tappedPos.key) sameSquareMovable.push({ c: col, i: idx });
+        }
+      });
+    }
+
+    if (sameSquareMovable.length > 1) {
+      openTokenPicker(stepToLabel(c, g.tokens[c][i]), sameSquareMovable);
+    } else {
+      move(c, i);
+    }
+  }
 
   // ---------- DICE PIP RENDERING ----------
   const PIP_MAP = {
@@ -1074,7 +1274,6 @@
     app: null, db: null, auth: null, uid: null,
     room: null, team: null, roomData: null, unsubscribe: null,
     lastEventTs: 0, rollingAnim: false,
-    // actionBusy: Double-tap ya parallel Firebase transaction rokne ka lock
     actionBusy: false,
     autoMoveTimer: null, lastAutoMoveKey: null
   };
@@ -1083,7 +1282,8 @@
     turn: starter,
     phase: 'roll',
     dice: null,
-    lastDice: 1, // Default 1 taaki dice kabhi blank na dikhe
+    lastDice: 1,
+    lastMove: null,
     sixCount: 0,
     winner: null,
     tokens: {
@@ -1102,7 +1302,6 @@
   const teamColors = t => t === 'A' ? ['red', 'yellow'] : ['green', 'blue'];
   const myTurn = g => Boolean(state.team && g.turn === state.team);
 
-  // Strict check: sirf active team ki goti hi legal move mani jayegi
   function legal(g, c, i) {
     if (!g || g.winner || g.phase !== 'move') return false;
     if (teamOf(c) !== g.turn) return false;
@@ -1145,8 +1344,9 @@
     const bothJoined = Boolean(room?.players?.A && room?.players?.B);
     if (!bothJoined || !gNow || !myTurn(gNow) || gNow.phase !== 'roll' || gNow.winner) return;
 
+    closePicker();
     state.rollingAnim = true;
-    state.actionBusy = true; // Lock ON jab tak roll + Firebase transaction complete na ho
+    state.actionBusy = true;
     $('rollBtn').disabled = true;
     sfx.roll();
 
@@ -1163,7 +1363,7 @@
 
   async function commitRoll() {
     const n = 1 + Math.floor(Math.random() * 6);
-    renderDice(n, false, false); // Turant rolled number dikhao (no blank flicker)
+    renderDice(n, false, false);
     try {
       await runTransaction(roomRef(), room => {
         if (!room || !room.game || !room.players?.A || !room.players?.B) return;
@@ -1173,6 +1373,7 @@
         const who = room.players?.[state.team]?.name || (state.team === 'A' ? 'Player 1' : 'Player 2');
         g.dice = n;
         g.lastDice = n;
+        g.lastMove = null; // Clear previous move highlight on next dice roll
         g.eventTs = Date.now();
         g.eventType = 'roll';
 
@@ -1203,12 +1404,6 @@
     } catch (e) {
       $('message').textContent = e.message;
     } finally {
-      /*
-       * FIX (Roll Button Stuck Bug):
-       * Firebase ka onValue listener transaction complete hone se pehle hi render() chala deta hai,
-       * jab actionBusy abhi true hota hai — isliye rollBtn disabled reh jata tha.
-       * Yahan actionBusy = false karke render() dobara call karne se button turant unlock ho jata hai.
-       */
       state.actionBusy = false;
       if (state.roomData) render(state.roomData);
     }
@@ -1219,12 +1414,13 @@
     const gNow = state.roomData?.game;
     if (!gNow || !myTurn(gNow) || teamOf(c) !== state.team || !legal(gNow, c, i)) return;
 
+    closePicker();
     if (state.autoMoveTimer) {
       clearTimeout(state.autoMoveTimer);
       state.autoMoveTimer = null;
     }
 
-    state.actionBusy = true; // Lock ON jab tak move transaction complete na ho
+    state.actionBusy = true;
     try {
       await runTransaction(roomRef(), room => {
         if (!room || !room.game) return;
@@ -1233,22 +1429,31 @@
         if (teamOf(c) !== state.team || !legal(g, c, i)) return;
 
         const d = g.dice;
-        let p = g.tokens[c][i];
-        p = p === -1 ? 0 : p + d;
+        const oldP = g.tokens[c][i];
+        const wasInYard = oldP === -1;
+        const p = wasInYard ? 0 : oldP + d;
         g.tokens[c][i] = p;
 
-        let capturedCount = 0;
+        // Save from -> to grid keys for visual highlight until next dice roll
+        g.lastMove = {
+          from: stepToGridKey(c, oldP),
+          to: stepToGridKey(c, p)
+        };
+
+        const fromLbl = stepToLabel(c, oldP);
+        const toLbl = stepToLabel(c, p);
+
+        let capturedList = [];
         const finished = p === HOME_STEP;
 
-        // Outer track (0..50) par capture check — same team ki goti kabhi nahi kategi
         if (p >= 0 && p <= 50) {
           const sq = (startIdx[c] + p) % 52;
           if (!safeSquares.has(sq)) {
             for (const other of colors) {
               if (teamOf(other) === state.team) continue;
-              g.tokens[other] = g.tokens[other].map(q => {
+              g.tokens[other] = g.tokens[other].map((q, idx) => {
                 if (q >= 0 && q <= 50 && (startIdx[other] + q) % 52 === sq) {
-                  capturedCount++;
+                  capturedList.push(`${colorTag[other]} #${idx + 1}`);
                   return -1;
                 }
                 return q;
@@ -1258,6 +1463,7 @@
         }
 
         const who = room.players?.[state.team]?.name || (state.team === 'A' ? 'Player 1' : 'Player 2');
+        const movedToken = `${colorTag[c]} #${i + 1}`;
         const allHome = teamColors(state.team).every(col => g.tokens[col].every(q => q === HOME_STEP));
         g.eventTs = Date.now();
 
@@ -1266,28 +1472,28 @@
           g.phase = 'over';
           g.dice = null;
           g.eventType = 'win';
-          g.last = `🏆 ${who} jeet gaya!`;
-        } else if (capturedCount > 0) {
+          g.last = `🏆 ${who} ne ${movedToken} (${fromLbl} → ${toLbl}) pahuncha kar match jeet liya!`;
+        } else if (capturedList.length > 0) {
           g.phase = 'roll';
           g.dice = null;
           g.sixCount = 0;
           g.eventType = 'capture';
-          g.last = `💥 ${who} ne ${capturedCount > 1 ? capturedCount + ' gotiyan' : 'goti'} kaat di! Extra turn mila.`;
+          g.last = `💥 ${who} ne ${movedToken} (${fromLbl} → ${toLbl}) se ${capturedList.join(', ')} kaat di! Extra turn mila.`;
         } else if (finished) {
           g.phase = 'roll';
           g.dice = null;
           g.sixCount = 0;
           g.eventType = 'home';
-          g.last = `🏠 ${who} ki goti Home pahunch gayi! Extra turn mila.`;
+          g.last = `🏠 ${who} ki ${movedToken} (${fromLbl} → ${toLbl}) pahunch gayi! Extra turn mila.`;
         } else if (d === 6) {
           g.phase = 'roll';
           g.dice = null;
           g.eventType = 'move';
-          g.last = `🎲 6 aaya tha — ${who} dobara roll karega!`;
+          g.last = `🎲 ${who} ne ${movedToken} (${fromLbl} → ${toLbl}) chali — 6 par extra turn!`;
         } else {
           nextTurn(g);
           g.eventType = 'move';
-          g.last = `${who} ne move chal diya.`;
+          g.last = `${who} ne ${movedToken} ko ${fromLbl} → ${toLbl} chala (${d} steps).`;
         }
 
         room.game = g;
@@ -1296,13 +1502,6 @@
     } catch (e) {
       $('message').textContent = e.message;
     } finally {
-      /*
-       * FIX (Extra Turn par Roll Button Enable Karna):
-       * 6 aane, capture hone, ya home pahunchne par phase wapas 'roll' hota hai.
-       * Transaction ke dauran onValue ne render() chalaya hoga jab actionBusy = true tha.
-       * Isliye lock release karte hi render() dubara chalana zaroori hai taaki Roll Dice button
-       * turant clickable ho jaye aur user ko dice box par click na karna pade.
-       */
       state.actionBusy = false;
       if (state.roomData) render(state.roomData);
     }
@@ -1340,13 +1539,14 @@
     return { ...cellCenterPct(r, col), key: `lane-${c}-${p}` };
   }
 
+  // Spacious offsets so stacked tokens never hide each other even while glowing
   function stackOffset(idx, count) {
     if (count <= 1) return [0, 0];
-    if (count === 2) return idx === 0 ? [-1.35, 0] : [1.35, 0];
-    if (count === 3) return [[-1.35, -1.0], [1.35, -1.0], [0, 1.35]][idx];
-    if (count === 4) return [[-1.35, -1.35], [1.35, -1.35], [-1.35, 1.35], [1.35, 1.35]][idx];
+    if (count === 2) return idx === 0 ? [-1.55, 0] : [1.55, 0];
+    if (count === 3) return [[-1.55, -1.15], [1.55, -1.15], [0, 1.5]][idx];
+    if (count === 4) return [[-1.55, -1.55], [1.55, -1.55], [-1.55, 1.55], [1.55, 1.55]][idx];
     const angle = (2 * Math.PI * idx) / count;
-    const radius = count <= 6 ? 1.6 : 1.9;
+    const radius = count <= 6 ? 1.75 : 2.05;
     return [Math.cos(angle) * radius, Math.sin(angle) * radius];
   }
 
@@ -1361,6 +1561,17 @@
       else if (g.eventType === 'capture') sfx.capture();
       else if (g.eventType === 'home') sfx.home();
       else if (g.eventType === 'win') sfx.win();
+    }
+
+    // Highlight last move (from -> to) until next dice roll
+    for (const el of cellDomMap.values()) {
+      el.classList.remove('move-from', 'move-to');
+    }
+    if (g.lastMove?.from && cellDomMap.has(g.lastMove.from)) {
+      cellDomMap.get(g.lastMove.from).classList.add('move-from');
+    }
+    if (g.lastMove?.to && cellDomMap.has(g.lastMove.to)) {
+      cellDomMap.get(g.lastMove.to).classList.add('move-to');
     }
 
     const pA = room.players?.A;
@@ -1389,14 +1600,12 @@
       $('winnerBanner').classList.add('hidden');
     }
 
-    // Hamesha latest rolled number bright dikhao (never blank)
     if (!state.rollingAnim) {
       const shownDice = g.dice || g.lastDice || 1;
       renderDice(shownDice, false, false);
     }
 
     const bothJoined = Boolean(pA && pB);
-    // Roll button sirf tab enable hoga jab dono players hon, tumhari turn ho, phase 'roll' ho, aur koi transaction pending na ho
     const canRoll = bothJoined && myTurn(g) && g.phase === 'roll' && !g.winner && !state.actionBusy;
     $('rollBtn').disabled = !canRoll;
 
@@ -1441,7 +1650,7 @@
       const btn = tokenEls[item.c][item.i];
       btn.style.left = (item.pos.x + dx) + '%';
       btn.style.top = (item.pos.y + dy) + '%';
-      btn.classList.toggle('stacked', count > 1 && !item.canMove);
+      btn.classList.toggle('stacked', count > 1);
       btn.classList.toggle('movable', item.canMove);
       btn.disabled = !item.canMove;
     }
@@ -1486,7 +1695,6 @@
         state.team = 'B';
         await set(ref(state.db, `rooms/${code}/players/B/online`), true);
       } else if (!room.players?.B) {
-        // Direct players/B node par transaction — cache null abort bug se bachne ke liye
         const bRef = ref(state.db, `rooms/${code}/players/B`);
         const tx = await runTransaction(bRef, current => {
           if (current !== null) return;
@@ -1557,6 +1765,7 @@
   };
 
   $('leaveBtn').onclick = async () => {
+    closePicker();
     if (state.autoMoveTimer) clearTimeout(state.autoMoveTimer);
     if (state.unsubscribe) state.unsubscribe();
     if (state.room && state.team) {
