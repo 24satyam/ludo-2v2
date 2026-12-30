@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Ludo 2v2 v6 · Classic Multiplayer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ludo 2v2">
+<meta name="theme-color" id="themeColorMeta" content="#080d16">
+<title>Ludo 2v2 v7 · Classic Multiplayer</title>
 <style>
   :root {
     --bg: #080d16;
@@ -47,9 +52,14 @@
     color: var(--text);
     font: 15px/1.45 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     justify-content: center;
-    padding: 8px 6px;
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(6px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom))
+      max(6px, env(safe-area-inset-left));
     transition: background 0.25s ease;
   }
 
@@ -59,6 +69,47 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  /* ---------- FULLSCREEN & iPHONE FOCUS MODE ---------- */
+  body.fs-active {
+    padding:
+      max(6px, env(safe-area-inset-top))
+      max(4px, env(safe-area-inset-right))
+      max(6px, env(safe-area-inset-bottom))
+      max(4px, env(safe-area-inset-left));
+  }
+
+  body.focus-mode {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    z-index: 50;
+  }
+
+  body.fs-active .wrap {
+    max-width: 780px;
+    min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);
+  }
+
+  body.fs-active .game-stage {
+    flex: 1;
+    gap: 6px;
+  }
+
+  body.fs-active .board-shell {
+    width: 100%;
+    max-width: min(100%, calc(100dvh - 195px));
+    margin: auto;
+  }
+
+  body.fs-active .brand {
+    font-size: 16px;
   }
 
   /* ---------- HEADER ---------- */
@@ -102,7 +153,7 @@
   .top-actions {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
   }
 
   .status-dot {
@@ -129,7 +180,13 @@
     cursor: pointer;
     font-size: 14px;
     padding: 0;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .icon-btn.fs-on {
+    border-color: var(--accent);
+    background: var(--panel-2);
+    box-shadow: 0 0 0 2px var(--accent-glow);
   }
 
   .info-toggle-btn {
@@ -225,6 +282,13 @@
     font-size: 12px;
     color: var(--muted);
     line-height: 1.55;
+  }
+
+  .ios-tip {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    color: #bae6fd;
   }
 
   /* ---------- BUTTONS & INPUTS ---------- */
@@ -410,7 +474,7 @@
     font-size: 11px;
   }
 
-  /* ---------- v6 BOARD: 35% COMPACT YARDS + 30% WIDE PATHS ---------- */
+  /* ---------- v6/v7 BOARD: 35% COMPACT YARDS + 30% WIDE PATHS ---------- */
   .board-shell {
     background: linear-gradient(145deg, #1e293b, #0f172a);
     padding: 3px;
@@ -731,6 +795,33 @@
   .picker-opt.yellow { background: var(--yellow); color: #422006; }
   .picker-opt.blue { background: var(--blue); }
 
+  /* ---------- SUBTLE FULLSCREEN TOAST ---------- */
+  .fs-toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(10px);
+    max-width: calc(100vw - 24px);
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: #e0f2fe;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 120;
+  }
+
+  .fs-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
   /* ---------- SLIM DICE BAR ---------- */
   .controls-panel {
     background: var(--panel);
@@ -916,11 +1007,20 @@
 
   /* ---------- EDGE-TO-EDGE MOBILE OPTIMIZATION ---------- */
   @media (max-width: 480px) {
-    body { padding: 4px 2px; }
+    body {
+      padding:
+        max(4px, env(safe-area-inset-top))
+        max(2px, env(safe-area-inset-right))
+        max(4px, env(safe-area-inset-bottom))
+        max(2px, env(safe-area-inset-left));
+    }
     .wrap { gap: 6px; }
-    .brand { font-size: 16.5px; }
+    .brand { font-size: 16px; }
+    .icon-btn { width: 32px; height: 32px; font-size: 13px; }
+    .info-toggle-btn { height: 32px; padding: 0 10px; font-size: 12px; }
     .panel { padding: 14px; border-radius: 16px; }
     .board-shell { padding: 2px; margin: 30px 0; border-radius: 10px; }
+    body.fs-active .board-shell { margin: auto; }
     .board { border-radius: 8px; }
     .team-card { padding: 6px 9px; border-radius: 11px; }
     .controls-panel { padding: 6px 10px; border-radius: 11px; }
@@ -931,10 +1031,18 @@
 </head>
 <body>
 <main class="wrap">
-  <!-- COMPACT TOP HEADER WITH VERSION TAG -->
+  <!-- COMPACT TOP HEADER WITH VERSION TAG & SMART FULLSCREEN -->
   <header class="top">
-    <div class="brand">🎲 LUDO <span>2v2</span> <span class="ver-badge">v6</span></div>
+    <div class="brand">🎲 LUDO <span>2v2</span> <span class="ver-badge">v7</span></div>
     <div class="top-actions">
+      <button class="icon-btn" id="fsBtn" title="Fullscreen Mode" aria-label="Toggle Fullscreen" aria-pressed="false">
+        <svg id="iconFsEnter" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+        <svg id="iconFsExit" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+        </svg>
+      </button>
       <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode">🌙</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Sound">🔊</button>
       <button class="info-toggle-btn" id="infoBtn" title="Room Info & Rules">
@@ -966,6 +1074,9 @@
 
     <div class="rules-box">
       <strong>Classic Rules:</strong> 6 par apni team ki goti bahar niklegi • Exact number se Home pahuncho • 6, capture ya Home par extra turn • 3 lagatar 6 aane par turn cancel • ★ squares safe hain • Sirf 1 legal move hone par auto-move hoga.
+      <div class="ios-tip">
+        <strong>iPhone Fullscreen Tip:</strong> Safari me <em>Share → Add to Home Screen</em> karke kholne par address bar hat jata hai aur app jaisa fullscreen view milta hai.
+      </div>
     </div>
   </section>
 
@@ -1008,7 +1119,7 @@
     </div>
   </section>
 
-  <!-- LIVE GAME SCREEN (Player 1, Player 2, Spacious v6 Board & Slim Dice Bar) -->
+  <!-- LIVE GAME SCREEN (Player 1, Player 2, Spacious v7 Board & Slim Dice Bar) -->
   <section class="game-stage hidden" id="game">
     <div class="winner-banner hidden" id="winnerBanner">
       <h3 id="winnerText">🏆 Winner!</h3>
@@ -1122,6 +1233,9 @@
   </div>
 </div>
 
+<!-- SUBTLE TOAST FOR iPHONE FOCUS MODE TIP -->
+<div class="fs-toast" id="fsToast" role="status" aria-live="polite"></div>
+
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
   import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -1151,11 +1265,114 @@
     setInfoOpen(isHidden);
   };
 
+  // ---------- HYBRID FULLSCREEN (Android/Desktop/iPad Native + iPhone Focus Mode) ----------
+  let focusMode = false;
+  let toastTimer = null;
+
+  function showToast(text, ms = 3200) {
+    const el = $('fsToast');
+    el.textContent = text;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  function nativeFsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function isStandaloneApp() {
+    return window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function isIPhoneLike() {
+    return /iPhone|iPod/.test(navigator.userAgent);
+  }
+
+  function updateFsUI() {
+    const active = Boolean(nativeFsElement()) || focusMode;
+    document.body.classList.toggle('fs-active', active);
+    document.body.classList.toggle('focus-mode', focusMode && !nativeFsElement());
+    $('fsBtn').classList.toggle('fs-on', active);
+    $('fsBtn').setAttribute('aria-pressed', String(active));
+    $('fsBtn').title = active ? 'Exit Fullscreen' : 'Fullscreen Mode';
+    $('iconFsEnter').classList.toggle('hidden', active);
+    $('iconFsExit').classList.toggle('hidden', !active);
+  }
+
+  function activateFocusFallback() {
+    focusMode = true;
+    try { window.scrollTo(0, 0); } catch {}
+    updateFsUI();
+    if (isIPhoneLike() && !isStandaloneApp()) {
+      showToast('Focus Mode ON · Safari: Share → Add to Home Screen for full app view', 3600);
+    } else {
+      showToast('Focus Mode ON', 1600);
+    }
+  }
+
+  function toggleFullscreen() {
+    const active = Boolean(nativeFsElement()) || focusMode;
+    if (active) {
+      focusMode = false;
+      if (nativeFsElement()) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (typeof exitFn === 'function') {
+          try {
+            const p = exitFn.call(document);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch {}
+        }
+      }
+      updateFsUI();
+      return;
+    }
+
+    const docEl = document.documentElement;
+    const reqFn = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+    const fsAllowed = document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
+
+    if (typeof reqFn === 'function' && fsAllowed) {
+      try {
+        const res = reqFn.call(docEl);
+        if (res && typeof res.then === 'function') {
+          res.then(() => {
+            focusMode = false;
+            updateFsUI();
+          }).catch(() => activateFocusFallback());
+        } else {
+          // Legacy webkit fallback check if fullscreen did not engage
+          setTimeout(() => {
+            if (!nativeFsElement()) activateFocusFallback();
+            else updateFsUI();
+          }, 150);
+        }
+      } catch {
+        activateFocusFallback();
+      }
+    } else {
+      activateFocusFallback();
+    }
+  }
+
+  $('fsBtn').onclick = toggleFullscreen;
+  document.addEventListener('fullscreenchange', () => {
+    if (!nativeFsElement()) focusMode = false;
+    updateFsUI();
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    if (!nativeFsElement()) focusMode = false;
+    updateFsUI();
+  });
+  updateFsUI();
+
   // ---------- DARK / NIGHT MODE TOGGLE ----------
   function applyNightMode(enabled) {
     document.body.classList.toggle('night-mode', enabled);
     $('themeBtn').textContent = enabled ? '☀️' : '🌙';
     $('themeBtn').title = enabled ? 'Switch to Classic Mode' : 'Switch to Night Dark Mode';
+    const meta = $('themeColorMeta');
+    if (meta) meta.setAttribute('content', enabled ? '#04070d' : '#080d16');
     try { localStorage.setItem('ludo_night_mode', enabled ? '1' : '0'); } catch {}
   }
 
@@ -1937,7 +2154,7 @@
   $('shareBtn').onclick = () => {
     const link = `${location.origin}${location.pathname}?room=${state.room}`;
     if (navigator.share) {
-      navigator.share({ title: 'Ludo 2v2 v6', text: `Mere saath Ludo khelo! Room: ${state.room}`, url: link }).catch(() => {});
+      navigator.share({ title: 'Ludo 2v2 v7', text: `Mere saath Ludo khelo! Room: ${state.room}`, url: link }).catch(() => {});
     } else {
       navigator.clipboard?.writeText(link)
         .then(() => { $('message').textContent = 'Invite link copy ho gaya! Friend ko bhejo.'; setInfoOpen(false); });
