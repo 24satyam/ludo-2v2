@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Ludo 2v2 · Classic Multiplayer</title>
+<title>Ludo 2v2 v3 · Classic Multiplayer</title>
 <style>
   :root {
     --bg: #080d16;
@@ -29,7 +29,7 @@
     --blue-soft: #bfdbfe;
 
     --board-bg: #f8fafc;
-    --cell-border: #dbe3ee;
+    --cell-border: #dce4ef;
   }
 
   * {
@@ -49,16 +49,16 @@
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    padding: 10px 8px;
+    padding: 8px 6px;
     transition: background 0.25s ease;
   }
 
   .wrap {
     width: 100%;
-    max-width: 680px;
+    max-width: 740px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
 
   /* ---------- HEADER ---------- */
@@ -67,7 +67,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    padding: 0 2px;
+    padding: 0 4px;
   }
 
   .brand {
@@ -84,6 +84,19 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+
+  .ver-badge {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc !important;
+    -webkit-background-clip: unset !important;
+    background-clip: unset !important;
   }
 
   .top-actions {
@@ -282,7 +295,7 @@
   .game-stage {
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 8px;
   }
 
   .hidden { display: none !important; }
@@ -353,8 +366,8 @@
   .team-card {
     background: var(--panel);
     border: 1.5px solid var(--line);
-    border-radius: 14px;
-    padding: 8px 11px;
+    border-radius: 13px;
+    padding: 7px 10px;
     transition: all 0.25s ease;
   }
 
@@ -369,12 +382,12 @@
     justify-content: space-between;
     align-items: center;
     gap: 6px;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
 
   .team-name {
     font-weight: 800;
-    font-size: 13.5px;
+    font-size: 13px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -384,7 +397,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--muted);
   }
 
@@ -397,12 +410,12 @@
     font-size: 11px;
   }
 
-  /* ---------- EDGE-TO-EDGE SPACIOUS 15x15 BOARD ---------- */
+  /* ---------- MAX-WIDTH SPACIOUS 15x15 BOARD ---------- */
   .board-shell {
     background: linear-gradient(145deg, #1e293b, #0f172a);
-    padding: 5px;
-    border-radius: 16px;
-    border: 1.5px solid #334155;
+    padding: 3px;
+    border-radius: 14px;
+    border: 1px solid #334155;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
   }
 
@@ -416,7 +429,7 @@
     display: grid;
     grid-template-columns: repeat(15, 1fr);
     grid-template-rows: repeat(15, 1fr);
-    border: 1.5px solid #1e293b;
+    border: 1px solid #1e293b;
     transition: background 0.25s ease;
   }
 
@@ -434,11 +447,11 @@
     position: absolute;
     top: 1px;
     left: 2px;
-    font-size: clamp(6px, 1.45vw, 8.5px);
+    font-size: clamp(5.5px, 1.35vw, 8px);
     font-weight: 800;
     line-height: 1;
-    color: #475569;
-    opacity: 0.68;
+    color: #64748b;
+    opacity: 0.62;
     pointer-events: none;
     z-index: 1;
   }
@@ -446,27 +459,27 @@
   .cell.red-fill .cell-num,
   .cell.green-fill .cell-num,
   .cell.blue-fill .cell-num {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.82);
   }
 
   .cell.yellow-fill .cell-num {
-    color: rgba(66, 32, 6, 0.78);
+    color: rgba(66, 32, 6, 0.72);
   }
 
   .cell.move-from {
-    box-shadow: inset 0 0 0 2.5px #f59e0b;
-    background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(245, 158, 11, 0.14));
+    box-shadow: inset 0 0 0 2px #f59e0b;
+    background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.26), rgba(245, 158, 11, 0.12));
   }
 
   .cell.move-to {
-    box-shadow: inset 0 0 0 2.5px #0284c7, inset 0 0 10px rgba(56, 189, 248, 0.55);
-    background-image: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(14, 165, 233, 0.18));
+    box-shadow: inset 0 0 0 2px #0284c7, inset 0 0 10px rgba(56, 189, 248, 0.5);
+    background-image: linear-gradient(135deg, rgba(56, 189, 248, 0.32), rgba(14, 165, 233, 0.16));
   }
 
-  .cell.red-fill { background: var(--red); color: #fff; border-color: rgba(255,255,255,0.25); }
-  .cell.green-fill { background: var(--green); color: #fff; border-color: rgba(255,255,255,0.25); }
-  .cell.yellow-fill { background: var(--yellow); color: #422006; border-color: rgba(0,0,0,0.1); }
-  .cell.blue-fill { background: var(--blue); color: #fff; border-color: rgba(255,255,255,0.25); }
+  .cell.red-fill { background: var(--red); color: #fff; border-color: rgba(255,255,255,0.22); }
+  .cell.green-fill { background: var(--green); color: #fff; border-color: rgba(255,255,255,0.22); }
+  .cell.yellow-fill { background: var(--yellow); color: #422006; border-color: rgba(0,0,0,0.08); }
+  .cell.blue-fill { background: var(--blue); color: #fff; border-color: rgba(255,255,255,0.22); }
 
   .cell.safe-star {
     background: #e2e8f0;
@@ -478,7 +491,7 @@
     content: '★';
     font-size: clamp(11px, 2.7vw, 18px);
     line-height: 1;
-    opacity: 0.8;
+    opacity: 0.75;
   }
 
   .cell.arrow-r::after { content: '➜'; color: var(--red); font-size: clamp(10px, 2.3vw, 15px); font-weight: 900; }
@@ -496,7 +509,7 @@
     align-items: center;
     justify-content: center;
     z-index: 2;
-    border: 1.5px solid #1e293b;
+    border: 1.2px solid #1e293b;
   }
 
   .yard.red { top: 0; left: 0; background: var(--red); }
@@ -509,13 +522,13 @@
     height: 100%;
     background: #ffffff;
     border-radius: 14%;
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.16);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.14);
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
     place-items: center;
-    padding: 11%;
-    gap: 11%;
+    padding: 12%;
+    gap: 12%;
     position: relative;
     transition: background 0.25s ease;
   }
@@ -523,19 +536,19 @@
   .yard-label {
     position: absolute;
     bottom: 2px;
-    font-size: clamp(7px, 1.6vw, 9.5px);
+    font-size: clamp(7px, 1.55vw, 9.5px);
     font-weight: 900;
     letter-spacing: 0.8px;
-    opacity: 0.5;
+    opacity: 0.48;
     color: #0f172a;
     pointer-events: none;
   }
 
   .yard-slot {
-    width: 62%;
-    height: 62%;
+    width: 56%;
+    height: 56%;
     border-radius: 50%;
-    border: 2px solid currentColor;
+    border: 1.8px solid currentColor;
   }
 
   .yard.red .yard-slot { color: var(--red); background: var(--red-soft); }
@@ -555,7 +568,7 @@
     width: 20%;
     height: 20%;
     z-index: 3;
-    border: 1.5px solid #1e293b;
+    border: 1.2px solid #1e293b;
     background: #fff;
   }
 
@@ -565,7 +578,7 @@
     display: block;
   }
 
-  /* ---------- SPACIOUS TOKENS (4.5% normal / 3.5% stacked) ---------- */
+  /* ---------- COMPACT, ZERO-OVERLAP TOKENS (3.8% / 2.75% / 2.15%) ---------- */
   .token-layer {
     position: absolute;
     inset: 0;
@@ -575,20 +588,20 @@
 
   .token {
     position: absolute;
-    width: 4.5%;
-    height: 4.5%;
+    width: 3.8%;
+    height: 3.8%;
     border-radius: 50%;
     transform: translate(-50%, -50%);
     pointer-events: auto;
     cursor: default;
-    border: 1.8px solid #ffffff;
+    border: 1.6px solid #ffffff;
     box-shadow:
-      0 2px 5px rgba(0, 0, 0, 0.45),
-      inset 0 -2.5px 4px rgba(0, 0, 0, 0.3),
-      inset 0 2px 3px rgba(255, 255, 255, 0.65);
+      0 2px 4px rgba(0, 0, 0, 0.45),
+      inset 0 -2px 3.5px rgba(0, 0, 0, 0.3),
+      inset 0 1.5px 2.5px rgba(255, 255, 255, 0.65);
     display: grid;
     place-items: center;
-    font-size: clamp(7.5px, 1.75vw, 10.5px);
+    font-size: clamp(7px, 1.55vw, 9.5px);
     font-weight: 900;
     color: #fff;
     transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -606,11 +619,20 @@
   }
   .token.blue { background: radial-gradient(circle at 35% 30%, #60a5fa, var(--blue) 60%, var(--blue-dark)); }
 
+  /* 2 to 4 tokens on the same square */
   .token.stacked {
-    width: 3.5%;
-    height: 3.5%;
-    font-size: clamp(6.5px, 1.4vw, 8.5px);
-    border-width: 1.5px;
+    width: 2.75%;
+    height: 2.75%;
+    font-size: clamp(6px, 1.25vw, 8px);
+    border-width: 1.2px;
+  }
+
+  /* 5+ tokens on the same square — 3x2 / 3x3 micro-grid with zero overlap */
+  .token.stacked-dense {
+    width: 2.15%;
+    height: 2.15%;
+    font-size: clamp(5.5px, 1.05vw, 7px);
+    border-width: 1px;
   }
 
   .token.movable {
@@ -622,21 +644,22 @@
   .token.movable::after {
     content: '';
     position: absolute;
-    inset: -3px;
+    inset: -2.5px;
     border-radius: 50%;
-    border: 1.8px solid #0f172a;
-    box-shadow: 0 0 0 1.5px #fff, 0 0 8px rgba(56, 189, 248, 0.95);
+    border: 1.5px solid #0f172a;
+    box-shadow: 0 0 0 1.2px #fff, 0 0 7px rgba(56, 189, 248, 0.95);
     pointer-events: none;
   }
 
-  .token.stacked.movable::after {
-    inset: -2px;
-    border-width: 1.5px;
+  .token.stacked.movable::after,
+  .token.stacked-dense.movable::after {
+    inset: -1.8px;
+    border-width: 1px;
   }
 
   @keyframes hopPulse {
     0%, 100% { transform: translate(-50%, -50%) scale(1.03); }
-    50% { transform: translate(-50%, -56%) scale(1.12); }
+    50% { transform: translate(-50%, -55%) scale(1.1); }
   }
 
   /* ---------- STACKED TOKEN PICKER MODAL ---------- */
@@ -699,8 +722,8 @@
   .controls-panel {
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 8px 12px;
+    border-radius: 13px;
+    padding: 7px 11px;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
   }
 
@@ -712,21 +735,21 @@
   }
 
   .turn-title {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 800;
   }
 
   .log-text {
     font-size: 12px;
     color: var(--muted);
-    margin-top: 2px;
+    margin-top: 1px;
     line-height: 1.35;
   }
 
   .dice-box {
-    width: 52px;
-    height: 52px;
-    border-radius: 13px;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
     background: linear-gradient(145deg, #ffffff, #e2e8f0);
     border: 2px solid #cbd5e1;
     box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45), inset 0 -3px 5px rgba(0, 0, 0, 0.12);
@@ -734,7 +757,7 @@
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
     padding: 8px;
-    gap: 3.5px;
+    gap: 3px;
     cursor: default;
     transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.25s ease;
   }
@@ -877,24 +900,24 @@
 
   /* ---------- EDGE-TO-EDGE MOBILE OPTIMIZATION ---------- */
   @media (max-width: 480px) {
-    body { padding: 6px 4px; }
-    .wrap { gap: 8px; }
-    .brand { font-size: 17px; }
+    body { padding: 4px 2px; }
+    .wrap { gap: 6px; }
+    .brand { font-size: 16.5px; }
     .panel { padding: 14px; border-radius: 16px; }
-    .board-shell { padding: 3px; border-radius: 12px; }
+    .board-shell { padding: 2px; border-radius: 10px; }
     .board { border-radius: 8px; }
-    .team-card { padding: 7px 10px; border-radius: 12px; }
-    .controls-panel { padding: 7px 10px; border-radius: 12px; }
+    .team-card { padding: 6px 9px; border-radius: 11px; }
+    .controls-panel { padding: 6px 10px; border-radius: 11px; }
     .team-preview { grid-template-columns: 1fr; }
-    .dice-box { width: 48px; height: 48px; padding: 7px; }
+    .dice-box { width: 46px; height: 46px; padding: 7px; }
   }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <!-- COMPACT TOP HEADER -->
+  <!-- COMPACT TOP HEADER WITH VERSION TAG -->
   <header class="top">
-    <div class="brand">🎲 LUDO <span>2v2</span></div>
+    <div class="brand">🎲 LUDO <span>2v2</span> <span class="ver-badge">v3</span></div>
     <div class="top-actions">
       <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode">🌙</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Sound">🔊</button>
@@ -1639,14 +1662,32 @@
     return { ...cellCenterPct(r, col), key: `lane-${c}-${p}` };
   }
 
+  /*
+   * ZERO-OVERLAP MICRO-GRID INSIDE EACH 6.667% x 6.667% CELL:
+   * - 2 tokens: side-by-side
+   * - 3 tokens: clean triangle
+   * - 4 tokens: 2x2 grid
+   * - 5–6 tokens: 3x2 grid (token diameter 2.15% -> zero overlap!)
+   * - 7–9 tokens: 3x3 grid
+   */
   function stackOffset(idx, count) {
     if (count <= 1) return [0, 0];
-    if (count === 2) return idx === 0 ? [-1.5, 0] : [1.5, 0];
-    if (count === 3) return [[-1.5, -1.1], [1.5, -1.1], [0, 1.45]][idx];
-    if (count === 4) return [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]][idx];
-    const angle = (2 * Math.PI * idx) / count;
-    const radius = count <= 6 ? 1.7 : 2.0;
-    return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+    if (count === 2) return idx === 0 ? [-1.55, 0] : [1.55, 0];
+    if (count === 3) return [[-1.55, -1.2], [1.55, -1.2], [0, 1.45]][idx];
+    if (count === 4) return [[-1.55, -1.55], [1.55, -1.55], [-1.55, 1.55], [1.55, 1.55]][idx];
+    if (count <= 6) {
+      const grid6 = [
+        [-2.15, -1.35], [0, -1.35], [2.15, -1.35],
+        [-2.15,  1.35], [0,  1.35], [2.15,  1.35]
+      ];
+      return grid6[idx];
+    }
+    const grid9 = [
+      [-2.1, -2.1], [0, -2.1], [2.1, -2.1],
+      [-2.1,  0  ], [0,  0  ], [2.1,  0  ],
+      [-2.1,  2.1], [0,  2.1], [2.1,  2.1]
+    ];
+    return grid9[idx % 9];
   }
 
   function render(room) {
@@ -1744,7 +1785,8 @@
       const btn = tokenEls[item.c][item.i];
       btn.style.left = (item.pos.x + dx) + '%';
       btn.style.top = (item.pos.y + dy) + '%';
-      btn.classList.toggle('stacked', count > 1);
+      btn.classList.toggle('stacked', count >= 2 && count <= 4);
+      btn.classList.toggle('stacked-dense', count >= 5);
       btn.classList.toggle('movable', item.canMove);
       btn.disabled = !item.canMove;
     }
