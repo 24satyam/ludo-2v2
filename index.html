@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Ludo 2v2 v3 · Classic Multiplayer</title>
+<title>Ludo 2v2 v4 · Classic Multiplayer</title>
 <style>
   :root {
     --bg: #080d16;
@@ -410,10 +410,11 @@
     font-size: 11px;
   }
 
-  /* ---------- MAX-WIDTH SPACIOUS 15x15 BOARD ---------- */
+  /* ---------- MAX-WIDTH SPACIOUS 15x15 BOARD (Clean Top & Bottom Separation) ---------- */
   .board-shell {
     background: linear-gradient(145deg, #1e293b, #0f172a);
     padding: 3px;
+    margin: 14px 0;
     border-radius: 14px;
     border: 1px solid #334155;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
@@ -619,7 +620,6 @@
   }
   .token.blue { background: radial-gradient(circle at 35% 30%, #60a5fa, var(--blue) 60%, var(--blue-dark)); }
 
-  /* 2 to 4 tokens on the same square */
   .token.stacked {
     width: 2.75%;
     height: 2.75%;
@@ -627,7 +627,6 @@
     border-width: 1.2px;
   }
 
-  /* 5+ tokens on the same square — 3x2 / 3x3 micro-grid with zero overlap */
   .token.stacked-dense {
     width: 2.15%;
     height: 2.15%;
@@ -904,7 +903,7 @@
     .wrap { gap: 6px; }
     .brand { font-size: 16.5px; }
     .panel { padding: 14px; border-radius: 16px; }
-    .board-shell { padding: 2px; border-radius: 10px; }
+    .board-shell { padding: 2px; margin: 10px 0; border-radius: 10px; }
     .board { border-radius: 8px; }
     .team-card { padding: 6px 9px; border-radius: 11px; }
     .controls-panel { padding: 6px 10px; border-radius: 11px; }
@@ -917,7 +916,7 @@
 <main class="wrap">
   <!-- COMPACT TOP HEADER WITH VERSION TAG -->
   <header class="top">
-    <div class="brand">🎲 LUDO <span>2v2</span> <span class="ver-badge">v3</span></div>
+    <div class="brand">🎲 LUDO <span>2v2</span> <span class="ver-badge">v4</span></div>
     <div class="top-actions">
       <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode">🌙</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Sound">🔊</button>
@@ -1662,14 +1661,6 @@
     return { ...cellCenterPct(r, col), key: `lane-${c}-${p}` };
   }
 
-  /*
-   * ZERO-OVERLAP MICRO-GRID INSIDE EACH 6.667% x 6.667% CELL:
-   * - 2 tokens: side-by-side
-   * - 3 tokens: clean triangle
-   * - 4 tokens: 2x2 grid
-   * - 5–6 tokens: 3x2 grid (token diameter 2.15% -> zero overlap!)
-   * - 7–9 tokens: 3x3 grid
-   */
   function stackOffset(idx, count) {
     if (count <= 1) return [0, 0];
     if (count === 2) return idx === 0 ? [-1.55, 0] : [1.55, 0];
