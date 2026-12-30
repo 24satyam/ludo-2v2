@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Ludo 2v2 v5 · Classic Multiplayer</title>
+<title>Ludo 2v2 v6 · Classic Multiplayer</title>
 <style>
   :root {
     --bg: #080d16;
@@ -410,7 +410,7 @@
     font-size: 11px;
   }
 
-  /* ---------- MAX-WIDTH SPACIOUS 15x15 BOARD (3x Top & Bottom Separation) ---------- */
+  /* ---------- v6 BOARD: 35% COMPACT YARDS + 30% WIDE PATHS ---------- */
   .board-shell {
     background: linear-gradient(145deg, #1e293b, #0f172a);
     padding: 3px;
@@ -428,8 +428,9 @@
     border-radius: 10px;
     overflow: hidden;
     display: grid;
-    grid-template-columns: repeat(15, 1fr);
-    grid-template-rows: repeat(15, 1fr);
+    /* Exact 35% / 30% / 35% ratio -> 42 + 36 + 42 = 120 */
+    grid-template-columns: repeat(6, 7fr) repeat(3, 12fr) repeat(6, 7fr);
+    grid-template-rows: repeat(6, 7fr) repeat(3, 12fr) repeat(6, 7fr);
     border: 1px solid #1e293b;
     transition: background 0.25s ease;
   }
@@ -490,27 +491,23 @@
   .cell.safe-star::after,
   .cell.start-cell::after {
     content: '★';
-    font-size: clamp(11px, 2.7vw, 18px);
+    font-size: clamp(12px, 2.9vw, 19px);
     line-height: 1;
-    opacity: 0.75;
+    opacity: 0.72;
   }
 
-  .cell.arrow-r::after { content: '➜'; color: var(--red); font-size: clamp(10px, 2.3vw, 15px); font-weight: 900; }
-  .cell.arrow-g::after { content: '⬇'; color: var(--green); font-size: clamp(10px, 2.3vw, 15px); font-weight: 900; }
-  .cell.arrow-y::after { content: '⬅'; color: var(--yellow-dark); font-size: clamp(10px, 2.3vw, 15px); font-weight: 900; }
-  .cell.arrow-b::after { content: '⬆'; color: var(--blue); font-size: clamp(10px, 2.3vw, 15px); font-weight: 900; }
+  .cell.arrow-r::after { content: '➜'; color: var(--red); font-size: clamp(10px, 2.5vw, 16px); font-weight: 900; }
+  .cell.arrow-g::after { content: '⬇'; color: var(--green); font-size: clamp(10px, 2.5vw, 16px); font-weight: 900; }
+  .cell.arrow-y::after { content: '⬅'; color: var(--yellow-dark); font-size: clamp(10px, 2.5vw, 16px); font-weight: 900; }
+  .cell.arrow-b::after { content: '⬆'; color: var(--blue); font-size: clamp(10px, 2.5vw, 16px); font-weight: 900; }
 
-  /* 6x6 Corner Yards */
+  /* 35% x 35% Compact Corner Yards */
   .yard {
     position: absolute;
-    width: 40%;
-    height: 40%;
-    padding: 4.5%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 35%;
+    height: 35%;
     z-index: 2;
-    border: 1.2px solid #1e293b;
+    box-shadow: inset 0 0 0 1px #1e293b;
   }
 
   .yard.red { top: 0; left: 0; background: var(--red); }
@@ -519,38 +516,44 @@
   .yard.blue { bottom: 0; left: 0; background: var(--blue); }
 
   .yard-inner {
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    inset: 12%;
     background: #ffffff;
     border-radius: 14%;
     box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.14);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    place-items: center;
-    padding: 12%;
-    gap: 12%;
-    position: relative;
     transition: background 0.25s ease;
   }
 
   .yard-label {
     position: absolute;
-    bottom: 2px;
-    font-size: clamp(7px, 1.55vw, 9.5px);
+    left: 50%;
+    bottom: 2.2%;
+    transform: translateX(-50%);
+    font-size: clamp(6.5px, 1.55vw, 9.5px);
     font-weight: 900;
-    letter-spacing: 0.8px;
-    opacity: 0.48;
-    color: #0f172a;
+    letter-spacing: 0.9px;
+    color: rgba(255, 255, 255, 0.9);
     pointer-events: none;
+    line-height: 1;
+  }
+
+  .yard.yellow .yard-label {
+    color: rgba(66, 32, 6, 0.85);
   }
 
   .yard-slot {
-    width: 56%;
-    height: 56%;
+    position: absolute;
+    width: 28%;
+    height: 28%;
     border-radius: 50%;
     border: 1.8px solid currentColor;
+    transform: translate(-50%, -50%);
   }
+
+  .yard-slot:nth-child(1) { left: 28%; top: 28%; }
+  .yard-slot:nth-child(2) { left: 72%; top: 28%; }
+  .yard-slot:nth-child(3) { left: 28%; top: 72%; }
+  .yard-slot:nth-child(4) { left: 72%; top: 72%; }
 
   .yard.red .yard-slot { color: var(--red); background: var(--red-soft); }
   .yard.green .yard-slot { color: var(--green); background: var(--green-soft); }
@@ -561,13 +564,13 @@
     box-shadow: inset 0 0 0 3px #fff, inset 0 0 18px rgba(255, 255, 255, 0.65);
   }
 
-  /* 3x3 Center Home Triangle */
+  /* 30% x 30% Center Home Triangle */
   .home-center {
     position: absolute;
-    top: 40%;
-    left: 40%;
-    width: 20%;
-    height: 20%;
+    top: 35%;
+    left: 35%;
+    width: 30%;
+    height: 30%;
     z-index: 3;
     border: 1.2px solid #1e293b;
     background: #fff;
@@ -579,7 +582,7 @@
     display: block;
   }
 
-  /* ---------- COMPACT, ZERO-OVERLAP TOKENS (3.8% / 2.75% / 2.15%) ---------- */
+  /* ---------- COMPACT, ZERO-OVERLAP TOKENS (3.8% / 2.5% / 2.1% / 1.9%) ---------- */
   .token-layer {
     position: absolute;
     inset: 0;
@@ -620,18 +623,28 @@
   }
   .token.blue { background: radial-gradient(circle at 35% 30%, #60a5fa, var(--blue) 60%, var(--blue-dark)); }
 
+  /* 2 to 4 tokens on the same square */
   .token.stacked {
-    width: 2.75%;
-    height: 2.75%;
-    font-size: clamp(6px, 1.25vw, 8px);
+    width: 2.5%;
+    height: 2.5%;
+    font-size: clamp(6px, 1.2vw, 7.5px);
     border-width: 1.2px;
   }
 
+  /* 5 to 6 tokens on the same square (2x3 / 3x2 grid) */
   .token.stacked-dense {
-    width: 2.15%;
-    height: 2.15%;
-    font-size: clamp(5.5px, 1.05vw, 7px);
+    width: 2.1%;
+    height: 2.1%;
+    font-size: clamp(5.5px, 1.0vw, 6.8px);
     border-width: 1px;
+  }
+
+  /* 7+ tokens on the same square (2x4 / 4x2 grid) */
+  .token.stacked-ultra {
+    width: 1.9%;
+    height: 1.9%;
+    font-size: clamp(5px, 0.92vw, 6.2px);
+    border-width: 0.8px;
   }
 
   .token.movable {
@@ -651,8 +664,9 @@
   }
 
   .token.stacked.movable::after,
-  .token.stacked-dense.movable::after {
-    inset: -1.8px;
+  .token.stacked-dense.movable::after,
+  .token.stacked-ultra.movable::after {
+    inset: -1.7px;
     border-width: 1px;
   }
 
@@ -852,7 +866,7 @@
 
   body.night-mode .yard {
     filter: brightness(0.8) saturate(0.85);
-    border-color: #0f172a;
+    box-shadow: inset 0 0 0 1px #0f172a;
   }
 
   body.night-mode .yard-inner {
@@ -861,8 +875,11 @@
   }
 
   body.night-mode .yard-label {
-    color: #cbd5e1;
-    opacity: 0.65;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  body.night-mode .yard.yellow .yard-label {
+    color: rgba(66, 32, 6, 0.85);
   }
 
   body.night-mode .yard.red .yard-slot { background: rgba(225, 29, 72, 0.22); }
@@ -916,7 +933,7 @@
 <main class="wrap">
   <!-- COMPACT TOP HEADER WITH VERSION TAG -->
   <header class="top">
-    <div class="brand">🎲 LUDO <span>2v2</span> <span class="ver-badge">v5</span></div>
+    <div class="brand">🎲 LUDO <span>2v2</span> <span class="ver-badge">v6</span></div>
     <div class="top-actions">
       <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode">🌙</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Sound">🔊</button>
@@ -991,7 +1008,7 @@
     </div>
   </section>
 
-  <!-- LIVE GAME SCREEN (Player 1, Player 2, Spacious Board & Slim Dice Bar) -->
+  <!-- LIVE GAME SCREEN (Player 1, Player 2, Spacious v6 Board & Slim Dice Bar) -->
   <section class="game-stage hidden" id="game">
     <div class="winner-banner hidden" id="winnerBanner">
       <h3 id="winnerText">🏆 Winner!</h3>
@@ -1029,48 +1046,48 @@
       </div>
     </div>
 
-    <!-- CLASSIC 15x15 BOARD -->
+    <!-- CLASSIC 15x15 BOARD (35% Yards / 30% Wide Paths) -->
     <div class="board-shell">
       <div class="board" id="board">
-        <!-- 4 Corner Yards -->
+        <!-- 4 Compact Corner Yards (35% x 35%) -->
         <div class="yard red" id="yard-red">
           <div class="yard-inner">
             <div class="yard-slot"></div><div class="yard-slot"></div>
             <div class="yard-slot"></div><div class="yard-slot"></div>
-            <span class="yard-label">RED</span>
           </div>
+          <span class="yard-label">RED</span>
         </div>
         <div class="yard green" id="yard-green">
           <div class="yard-inner">
             <div class="yard-slot"></div><div class="yard-slot"></div>
             <div class="yard-slot"></div><div class="yard-slot"></div>
-            <span class="yard-label">GREEN</span>
           </div>
+          <span class="yard-label">GREEN</span>
         </div>
         <div class="yard yellow" id="yard-yellow">
           <div class="yard-inner">
             <div class="yard-slot"></div><div class="yard-slot"></div>
             <div class="yard-slot"></div><div class="yard-slot"></div>
-            <span class="yard-label">YELLOW</span>
           </div>
+          <span class="yard-label">YELLOW</span>
         </div>
         <div class="yard blue" id="yard-blue">
           <div class="yard-inner">
             <div class="yard-slot"></div><div class="yard-slot"></div>
             <div class="yard-slot"></div><div class="yard-slot"></div>
-            <span class="yard-label">BLUE</span>
           </div>
+          <span class="yard-label">BLUE</span>
         </div>
 
-        <!-- 3x3 Center Home -->
+        <!-- 30% x 30% Center Home -->
         <div class="home-center">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            <polygon points="0,0 50,50 0,100" fill="#e11d48" stroke="#1e293b" stroke-width="1.5"/>
-            <polygon points="0,0 100,0 50,50" fill="#16a34a" stroke="#1e293b" stroke-width="1.5"/>
-            <polygon points="100,0 100,100 50,50" fill="#eab308" stroke="#1e293b" stroke-width="1.5"/>
-            <polygon points="0,100 100,100 50,50" fill="#2563eb" stroke="#1e293b" stroke-width="1.5"/>
-            <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
-            <text x="50" y="54" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">👑</text>
+            <polygon points="0,0 50,50 0,100" fill="#e11d48" stroke="#1e293b" stroke-width="1.2"/>
+            <polygon points="0,0 100,0 50,50" fill="#16a34a" stroke="#1e293b" stroke-width="1.2"/>
+            <polygon points="100,0 100,100 50,50" fill="#eab308" stroke="#1e293b" stroke-width="1.2"/>
+            <polygon points="0,100 100,100 50,50" fill="#2563eb" stroke="#1e293b" stroke-width="1.2"/>
+            <circle cx="50" cy="50" r="11" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+            <text x="50" y="54" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">👑</text>
           </svg>
         </div>
 
@@ -1185,7 +1202,7 @@
     $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
   };
 
-  // ---------- CLASSIC 15x15 BOARD COORDINATES ----------
+  // ---------- CLASSIC 15x15 BOARD COORDINATES (35% Yards / 30% Paths) ----------
   const colors = ['red', 'green', 'yellow', 'blue'];
   const colorTag = { red: '🔴 Red', green: '🟢 Green', yellow: '🟡 Yellow', blue: '🔵 Blue' };
   const startIdx = { red: 0, green: 13, yellow: 26, blue: 39 };
@@ -1214,18 +1231,20 @@
     blue:   [[13,7],[12,7],[11,7],[10,7],[9,7]]
   };
 
+  // Exact slot centers for 35% yard -> inner inset 12% (4.2%..30.8%), slot at 28%/72%
   const YARD_POS = {
-    red:    [[12.2, 12.2], [27.8, 12.2], [12.2, 27.8], [27.8, 27.8]],
-    green:  [[72.2, 12.2], [87.8, 12.2], [72.2, 27.8], [87.8, 27.8]],
-    yellow: [[72.2, 72.2], [87.8, 72.2], [72.2, 87.8], [87.8, 87.8]],
-    blue:   [[12.2, 72.2], [27.8, 72.2], [12.2, 87.8], [27.8, 87.8]]
+    red:    [[11.65, 11.65], [23.35, 11.65], [11.65, 23.35], [23.35, 23.35]],
+    green:  [[76.65, 11.65], [88.35, 11.65], [76.65, 23.35], [88.35, 23.35]],
+    yellow: [[76.65, 76.65], [88.35, 76.65], [76.65, 88.35], [88.35, 88.35]],
+    blue:   [[11.65, 76.65], [23.35, 76.65], [11.65, 88.35], [23.35, 88.35]]
   };
 
+  // Finished token positions inside 30% x 30% center home (clear of r=11 crown circle)
   const HOME_POS = {
-    red:    [[42.5, 45.5], [42.5, 50], [42.5, 54.5], [45.5, 50]],
-    green:  [[45.5, 42.5], [50, 42.5], [54.5, 42.5], [50, 45.5]],
-    yellow: [[57.5, 45.5], [57.5, 50], [57.5, 54.5], [54.5, 50]],
-    blue:   [[45.5, 57.5], [50, 57.5], [54.5, 57.5], [50, 54.5]]
+    red:    [[38.5, 43.5], [38.5, 50], [38.5, 56.5], [43.0, 50]],
+    green:  [[43.5, 38.5], [50, 38.5], [56.5, 38.5], [50, 43.0]],
+    yellow: [[61.5, 43.5], [61.5, 50], [61.5, 56.5], [57.0, 50]],
+    blue:   [[43.5, 61.5], [50, 61.5], [56.5, 61.5], [50, 57.0]]
   };
 
   const cellDomMap = new Map();
@@ -1638,47 +1657,79 @@
     });
   }
 
-  // ---------- RENDER BOARD & TOKENS ----------
+  // ---------- NON-UNIFORM 35/30/35 COORDINATES & ORIENTATION-AWARE STACKING ----------
+  function axisCenterPct(i) {
+    if (i < 6) return (i + 0.5) * (35 / 6);
+    if (i < 9) return 35 + (i - 6 + 0.5) * 10;
+    return 65 + (i - 9 + 0.5) * (35 / 6);
+  }
+
   function cellCenterPct(r, c) {
-    return { x: ((c + 0.5) / 15) * 100, y: ((r + 0.5) / 15) * 100 };
+    return { x: axisCenterPct(c), y: axisCenterPct(r) };
   }
 
   function getBaseCoords(c, p, i) {
     if (p === -1) {
       const [x, y] = YARD_POS[c][i];
-      return { x, y, key: `yard-${c}-${i}` };
+      return { x, y, key: `yard-${c}-${i}`, orient: 'none' };
     }
     if (p === HOME_STEP) {
       const [x, y] = HOME_POS[c][i];
-      return { x, y, key: `home-${c}-${i}` };
+      return { x, y, key: `home-${c}-${i}`, orient: 'none' };
     }
     if (p <= 50) {
       const sq = (startIdx[c] + p) % 52;
       const [r, col] = TRACK[sq];
-      return { ...cellCenterPct(r, col), key: `sq-${sq}` };
+      return {
+        ...cellCenterPct(r, col),
+        key: `sq-${sq}`,
+        orient: (r >= 6 && r <= 8) ? 'tall' : 'wide'
+      };
     }
     const [r, col] = HOME_LANES[c][p - 51];
-    return { ...cellCenterPct(r, col), key: `lane-${c}-${p}` };
+    return {
+      ...cellCenterPct(r, col),
+      key: `lane-${c}-${p}`,
+      orient: (r >= 6 && r <= 8) ? 'tall' : 'wide'
+    };
   }
 
-  function stackOffset(idx, count) {
+  /*
+   * Orientation-aware offsets for rectangular cells:
+   * - tall cell (horizontal arms): 5.83% wide x 10% tall
+   * - wide cell (vertical arms):   10% wide x 5.83% tall
+   */
+  function stackOffset(idx, count, orient) {
     if (count <= 1) return [0, 0];
-    if (count === 2) return idx === 0 ? [-1.55, 0] : [1.55, 0];
-    if (count === 3) return [[-1.55, -1.2], [1.55, -1.2], [0, 1.45]][idx];
-    if (count === 4) return [[-1.55, -1.55], [1.55, -1.55], [-1.55, 1.55], [1.55, 1.55]][idx];
-    if (count <= 6) {
-      const grid6 = [
-        [-2.15, -1.35], [0, -1.35], [2.15, -1.35],
-        [-2.15,  1.35], [0,  1.35], [2.15,  1.35]
-      ];
-      return grid6[idx];
+    let pt;
+    if (count === 2) {
+      pt = idx === 0 ? [0, -2.2] : [0, 2.2];
+    } else if (count === 3) {
+      pt = [[0, -3.0], [0, 0], [0, 3.0]][idx];
+    } else if (count === 4) {
+      pt = [[-1.4, -2.2], [1.4, -2.2], [-1.4, 2.2], [1.4, 2.2]][idx];
+    } else if (count <= 6) {
+      pt = [
+        [-1.35, -2.7], [1.35, -2.7],
+        [-1.35,  0  ], [1.35,  0  ],
+        [-1.35,  2.7], [1.35,  2.7]
+      ][idx];
+    } else if (count <= 8) {
+      pt = [
+        [-1.35, -3.3], [1.35, -3.3],
+        [-1.35, -1.1], [1.35, -1.1],
+        [-1.35,  1.1], [1.35,  1.1],
+        [-1.35,  3.3], [1.35,  3.3]
+      ][idx];
+    } else {
+      const col = idx % 3;
+      const row = Math.floor(idx / 3);
+      const rows = Math.ceil(count / 3);
+      const dx = (col - 1) * 1.55;
+      const dy = rows > 1 ? -3.4 + (row / (rows - 1)) * 6.8 : 0;
+      pt = [dx, dy];
     }
-    const grid9 = [
-      [-2.1, -2.1], [0, -2.1], [2.1, -2.1],
-      [-2.1,  0  ], [0,  0  ], [2.1,  0  ],
-      [-2.1,  2.1], [0,  2.1], [2.1,  2.1]
-    ];
-    return grid9[idx % 9];
+    return orient === 'wide' ? [pt[1], pt[0]] : pt;
   }
 
   function render(room) {
@@ -1771,13 +1822,14 @@
       const grp = groups.get(item.pos.key);
       const idx = grp.indexOf(item);
       const count = grp.length;
-      const [dx, dy] = stackOffset(idx, count);
+      const [dx, dy] = stackOffset(idx, count, item.pos.orient);
 
       const btn = tokenEls[item.c][item.i];
       btn.style.left = (item.pos.x + dx) + '%';
       btn.style.top = (item.pos.y + dy) + '%';
       btn.classList.toggle('stacked', count >= 2 && count <= 4);
-      btn.classList.toggle('stacked-dense', count >= 5);
+      btn.classList.toggle('stacked-dense', count >= 5 && count <= 6);
+      btn.classList.toggle('stacked-ultra', count >= 7);
       btn.classList.toggle('movable', item.canMove);
       btn.disabled = !item.canMove;
     }
@@ -1885,7 +1937,7 @@
   $('shareBtn').onclick = () => {
     const link = `${location.origin}${location.pathname}?room=${state.room}`;
     if (navigator.share) {
-      navigator.share({ title: 'Ludo 2v2 Classic', text: `Mere saath Ludo khelo! Room: ${state.room}`, url: link }).catch(() => {});
+      navigator.share({ title: 'Ludo 2v2 v6', text: `Mere saath Ludo khelo! Room: ${state.room}`, url: link }).catch(() => {});
     } else {
       navigator.clipboard?.writeText(link)
         .then(() => { $('message').textContent = 'Invite link copy ho gaya! Friend ko bhejo.'; setInfoOpen(false); });
